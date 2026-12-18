@@ -5,7 +5,7 @@
 - **Phase 2 in progress** (approved 2026-12-19).
 - Branch: `develop`.
 - Baseline commit: `4c1fa7f717bc5e0acf242274ad888a41e4c882d5`.
-- Latest implementation commit: `d821883` (+ local WIP for E-01/E-02).
+- Latest implementation commit: `2207834` (ongoing E/A work).
 - Active milestone: **1 · Domain and computer vision** (M0 complete locally).
 - Active task: **E-01** (`IN_PROGRESS`) / **E-02** (`IN_PROGRESS` foundation).
 - Next: complete E-01 strict catalog + migrate definitions (E-03), continue E-02 tracker hardening.
@@ -21,7 +21,7 @@
 | E-03 | NOT_STARTED | |
 | E-04 | NOT_STARTED | |
 | V-01 | NOT_STARTED | |
-| A-01 | NOT_STARTED | |
+| A-01 | IN_PROGRESS | `create_app`, `/healthz`, `/readyz`, `GET /api/v1/exercises` |
 | A-02 | NOT_STARTED | |
 | A-03 | NOT_STARTED | |
 | V-02 | NOT_STARTED | |
