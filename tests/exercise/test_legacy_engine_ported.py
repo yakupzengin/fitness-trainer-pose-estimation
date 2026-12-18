@@ -1,7 +1,12 @@
 """Port of test_engine.py with strict assertions (no print-only success)."""
 
 from exercises.base_exercise import BilateralExercise, DurationExercise
-from exercises.loader import get_available_exercises, get_exercise_info, load_exercise, validate_exercise_config
+from exercises.loader import (
+    get_available_exercises,
+    get_exercise_info,
+    load_exercise,
+    validate_exercise_config,
+)
 
 
 def test_all_yaml_definitions_instantiate():

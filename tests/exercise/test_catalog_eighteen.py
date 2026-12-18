@@ -1,9 +1,8 @@
 """All 18 legacy definitions load with audit-aligned class expectations."""
 
 import pytest
-
 from exercises.base_exercise import BaseExercise, BilateralExercise, DurationExercise
-from exercises.loader import get_available_exercises, load_exercise, validate_exercise_config
+from exercises.loader import load_exercise, validate_exercise_config
 from tests.fixtures.exercise_catalog import WITNESS_BY_ID
 
 ENGINE_CLASS = {
@@ -27,8 +26,8 @@ def test_named_witness_loads(witness, all_exercise_ids):
 
 @pytest.mark.parametrize("exercise_id", WITNESS_BY_ID.keys())
 def test_yaml_passes_legacy_validator(exercise_id):
-    from exercises.loader import DEFINITIONS_DIR
     import yaml
+    from exercises.loader import DEFINITIONS_DIR
 
     path = DEFINITIONS_DIR / f"{exercise_id}.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))

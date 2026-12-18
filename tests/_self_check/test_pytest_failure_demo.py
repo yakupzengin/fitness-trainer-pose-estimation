@@ -11,4 +11,4 @@ import pytest
     reason="Set KINETIQ_PYTEST_FAIL_SMOKE=1 to verify pytest exits non-zero on failure",
 )
 def test_intentional_failure_for_harness_verification():
-    assert False, "deliberate failure — harness smoke only"
+    raise AssertionError("deliberate failure — harness smoke only")

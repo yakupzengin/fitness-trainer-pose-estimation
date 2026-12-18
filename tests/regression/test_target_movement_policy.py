@@ -1,10 +1,6 @@
 """Target movement policy regressions (xfail until E-02 VERIFIED)."""
 
-import json
-from pathlib import Path
-
 import pytest
-
 from exercises.loader import load_exercise
 from tests.conftest import drive_legacy_angle_sequence
 from tests.fixtures.trace_loader import GOLDEN_DIR, load_trace
@@ -25,11 +21,13 @@ def test_squat_target_golden_trace(patch_legacy_time):
 @pytest.mark.target_behavior
 @pytest.mark.xfail(reason="E-01: remove eval-based state conditions (F09)", strict=True)
 def test_exercise_definitions_have_no_evaluable_condition_strings():
-    from exercises.loader import DEFINITIONS_DIR
     import yaml
+    from exercises.loader import DEFINITIONS_DIR
 
     for path in DEFINITIONS_DIR.glob("*.yaml"):
         config = yaml.safe_load(path.read_text(encoding="utf-8"))
         for state_name, state_def in (config.get("states") or {}).items():
             condition = state_def.get("condition", "")
-            assert not condition, f"{path.stem} state {state_name} still uses legacy condition string"
+            assert not condition, (
+                f"{path.stem} state {state_name} still uses legacy condition string"
+            )

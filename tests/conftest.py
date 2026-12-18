@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from typing import Callable, Iterator, List
 
 import pytest
 
@@ -38,7 +37,7 @@ def patch_legacy_time(monkeypatch, monotonic_clock: MonotonicClock) -> Monotonic
 
 def drive_legacy_angle_sequence(
     exercise,
-    angles: List[float],
+    angles: list[float],
     *,
     angle_key: str = "angle",
     extra_context: dict | None = None,
@@ -54,7 +53,7 @@ def drive_legacy_angle_sequence(
 
 def drive_legacy_bilateral_sequence(
     exercise,
-    samples: List[tuple[float, float]],
+    samples: list[tuple[float, float]],
 ) -> None:
     """Each sample is (left_angle, right_angle)."""
     for left, right in samples:
@@ -69,7 +68,7 @@ def legacy_drive() -> Iterator[Callable]:
 
 
 @pytest.fixture(scope="session")
-def all_exercise_ids() -> List[str]:
+def all_exercise_ids() -> list[str]:
     from exercises.loader import get_available_exercises
 
     ids = get_available_exercises()

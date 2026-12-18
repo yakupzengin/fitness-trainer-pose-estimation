@@ -1,9 +1,6 @@
 """Legacy FSM witnesses encoding audit findings F04–F08."""
 
-import time
-
 import pytest
-
 from exercises.loader import load_exercise
 from tests.conftest import drive_legacy_angle_sequence, drive_legacy_bilateral_sequence
 from tests.fixtures.trace_loader import GOLDEN_DIR, load_trace

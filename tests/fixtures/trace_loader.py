@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, TypedDict
+from typing import Any, TypedDict
 
 
 class TraceSample(TypedDict, total=False):
     t_us: int
-    features: Dict[str, float]
+    features: dict[str, float]
     note: str
 
 
@@ -17,13 +17,13 @@ class TraceExpected(TypedDict, total=False):
     valid_reps: int
     invalid_reps: int
     terminal_state: str
-    events: List[str]
+    events: list[str]
 
 
 class GoldenTrace(TypedDict):
     schema_version: int
     exercise_id: str
-    samples: List[TraceSample]
+    samples: list[TraceSample]
     expected: TraceExpected
     description: str
     audit_finding: str
@@ -34,12 +34,12 @@ GOLDEN_DIR = Path(__file__).parent / "golden_traces"
 
 
 def load_trace(path: Path) -> GoldenTrace:
-    data: Dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     validate_trace(data)
     return data  # type: ignore[return-value]
 
 
-def validate_trace(data: Dict[str, Any]) -> None:
+def validate_trace(data: dict[str, Any]) -> None:
     version = data.get("schema_version")
     if version not in SUPPORTED_SCHEMA_VERSIONS:
         raise ValueError(f"Unsupported schema_version: {version}")
@@ -67,5 +67,5 @@ def validate_trace(data: Dict[str, Any]) -> None:
         raise ValueError("expected object is required")
 
 
-def iter_golden_traces() -> List[Path]:
+def iter_golden_traces() -> list[Path]:
     return sorted(GOLDEN_DIR.glob("*.v1.json"))

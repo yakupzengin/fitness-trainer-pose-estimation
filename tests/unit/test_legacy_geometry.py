@@ -1,7 +1,6 @@
 """Pure geometry helpers on legacy BaseExercise (numeric only)."""
 
 import numpy as np
-
 from exercises.base_exercise import BaseExercise
 
 

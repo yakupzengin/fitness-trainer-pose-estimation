@@ -1,20 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
 [project]
 name = "kinetiq-coach"
 version = "0.0.0"
-description = "Kinetiq Coach — fitness pose estimation (Phase 2 migration in progress)"
+description = "Kinetiq Coach — privacy-preserving fitness pose coaching"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.13"
+license = { text = "Proprietary" }
+dependencies = [
+  "flask>=3.0",
+  "numpy>=1.26",
+  "opencv-python>=4.8",
+  "mediapipe>=0.10.21",
+  "PyYAML>=6.0",
+  "imageio>=2.31",
+  "imageio-ffmpeg>=0.4.8",
+  "SQLAlchemy>=2.0",
+  "alembic>=1.13",
+]
 
 [project.optional-dependencies]
+media = ["av>=12.0"]
+
+[dependency-groups]
 dev = [
   "pytest>=8.0",
   "pytest-cov>=4.0",
-  "PyYAML>=6.0",
-  "numpy>=1.21",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML>=6.0",
+  "hypothesis>=6.100",
+  "av>=12.0",
 ]
 
+[project.scripts]
+coach = "kinetiq.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kinetiq"]
+
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "src"]
 testpaths = ["tests"]
 markers = [
   "legacy_snapshot: Documents current legacy behavior (audit baseline); remove or invert at rewrite milestones.",
@@ -27,3 +55,20 @@ addopts = "-ra --strict-markers -m 'not harness_smoke'"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["kinetiq"]
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+follow_imports = "silent"
+
+[tool.coverage.run]
+branch = true
+source = ["kinetiq"]
