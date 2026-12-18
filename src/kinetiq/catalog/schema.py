@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 
-class FeatureKind(str, Enum):
+class FeatureKind(StrEnum):
     ANGLE_2D = "angle_2d"
     RATIO = "ratio"
     FLAG = "flag"
 
 
-class ComparisonOp(str, Enum):
+class ComparisonOp(StrEnum):
     LT = "lt"
     LE = "le"
     GT = "gt"
