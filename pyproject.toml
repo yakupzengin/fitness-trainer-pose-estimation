@@ -19,6 +19,7 @@ dependencies = [
   "imageio-ffmpeg>=0.4.8",
   "SQLAlchemy>=2.0",
   "alembic>=1.13",
+  "pydantic>=2.10",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,21 @@
+schema_version: 2
+exercise_id: invalid_example
+exercise_version: 1
+mode: repetition
+display_name: Invalid Example
+features:
+  elbow:
+    kind: angle_2d
+    points: [left_shoulder, left_elbow, left_wrist]
+    unit: degrees
+phases:
+  down:
+    enter:
+      feature: elbow
+      op: lt
+      value: 90
+repetition:
+  start_phase: missing_phase
+  excursion_phase: down
+  return_phase: down
+  min_cycle_ms: 200

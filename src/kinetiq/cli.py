@@ -20,6 +20,9 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
     import yaml
     from exercises.loader import DEFINITIONS_DIR, get_available_exercises, validate_exercise_config
 
+    from kinetiq.catalog.registry import DEFINITIONS_DIR as V2_DIR
+    from kinetiq.catalog.registry import validate_all
+
     errors_found = []
     for exercise_id in sorted(get_available_exercises()):
         path = DEFINITIONS_DIR / f"{exercise_id}.yaml"
@@ -27,11 +30,31 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
         errors = validate_exercise_config(config)
         if errors:
             errors_found.append((exercise_id, errors))
-    if errors_found and args.strict:
-        for exercise_id, errors in errors_found:
-            print(f"{exercise_id}: {errors}", file=sys.stderr)
-        return 1
-    print(json.dumps({"exercises": len(get_available_exercises()), "invalid": len(errors_found)}))
+
+    v2_failures = [
+        (path, issues) for path, issues in validate_all(V2_DIR) if not path.name.startswith("_")
+    ]
+
+    if args.strict:
+        if errors_found:
+            for exercise_id, errors in errors_found:
+                print(f"legacy:{exercise_id}: {errors}", file=sys.stderr)
+            return 1
+        if v2_failures:
+            for path, issues in v2_failures:
+                for issue in issues:
+                    print(f"v2:{path.name}: {issue}", file=sys.stderr)
+            return 1
+
+    print(
+        json.dumps(
+            {
+                "legacy_exercises": len(get_available_exercises()),
+                "legacy_invalid": len(errors_found),
+                "v2_invalid": len(v2_failures),
+            }
+        )
+    )
     return 0
 
 
