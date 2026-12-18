@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "exercise_id": "squat",
+  "description": "Single squat cycle — legacy counts at bottom/ascent FSM, not after full stand (F04).",
+  "audit_finding": "F04",
+  "samples": [
+    {"t_us": 0, "features": {"angle": 175}, "note": "start"},
+    {"t_us": 166667, "features": {"angle": 160}, "note": "descent"},
+    {"t_us": 333334, "features": {"angle": 100}, "note": "descent_mid"},
+    {"t_us": 500000, "features": {"angle": 85}, "note": "ascent_state_bottom"},
+    {"t_us": 666667, "features": {"angle": 95}, "note": "rising"},
+    {"t_us": 833334, "features": {"angle": 140}, "note": "rising"},
+    {"t_us": 1000000, "features": {"angle": 170}, "note": "almost_stand"},
+    {"t_us": 1166667, "features": {"angle": 175}, "note": "stand_complete"}
+  ],
+  "expected": {
+    "valid_reps": 1,
+    "invalid_reps": 0,
+    "terminal_state": "start",
+    "events": []
+  }
+}

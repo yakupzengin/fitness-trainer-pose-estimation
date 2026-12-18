@@ -224,9 +224,10 @@ def main():
     
     if passed == total:
         print("\n🎉 All tests passed! The Exercise Engine is ready to use.")
-    else:
-        print("\n⚠️  Some tests failed. Please check the errors above.")
+        return 0
+    print("\n⚠️  Some tests failed. Please check the errors above.")
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

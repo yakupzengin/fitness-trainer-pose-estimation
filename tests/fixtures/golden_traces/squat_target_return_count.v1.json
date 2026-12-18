@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "exercise_id": "squat",
+  "description": "Target: no completed rep until return to start (legacy already counted at bottom).",
+  "audit_finding": "F04",
+  "samples": [
+    {"t_us": 0, "features": {"angle": 175}, "note": "start"},
+    {"t_us": 200000, "features": {"angle": 100}, "note": "descent"},
+    {"t_us": 400000, "features": {"angle": 85}, "note": "bottom_only"}
+  ],
+  "expected": {
+    "valid_reps": 0,
+    "invalid_reps": 0,
+    "terminal_state": "ascent",
+    "events": []
+  }
+}

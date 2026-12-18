@@ -1,0 +1,29 @@
+[project]
+name = "kinetiq-coach"
+version = "0.0.0"
+description = "Kinetiq Coach — fitness pose estimation (Phase 2 migration in progress)"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=4.0",
+  "PyYAML>=6.0",
+  "numpy>=1.21",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+  "legacy_snapshot: Documents current legacy behavior (audit baseline); remove or invert at rewrite milestones.",
+  "target_behavior: Desired Kinetiq behavior; xfail until the listed fix milestone is VERIFIED.",
+  "stability: Long-running or resource tests (excluded from default quick runs).",
+  "harness_smoke: Manual pytest failure verification; excluded from default runs.",
+]
+addopts = "-ra --strict-markers -m 'not harness_smoke'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
