@@ -1,0 +1,51 @@
+schema_version: 2
+exercise_id: push_up
+exercise_version: 1
+mode: repetition
+camera_view: side
+display_name: Push Up
+features:
+  elbow_flexion:
+    kind: angle_2d
+    points: [left_shoulder, left_elbow, left_wrist]
+    unit: degrees
+phases:
+  plank_top:
+    enter:
+      feature: elbow_flexion
+      op: gt
+      value: 150
+  lowering:
+    enter:
+      all:
+        - feature: elbow_flexion
+          op: le
+          value: 150
+        - feature: elbow_flexion
+          op: gt
+          value: 70
+    min_stable_ms: 60
+  bottom:
+    enter:
+      feature: elbow_flexion
+      op: le
+      value: 70
+    min_stable_ms: 80
+  pressing:
+    enter:
+      all:
+        - feature: elbow_flexion
+          op: gt
+          value: 70
+        - feature: elbow_flexion
+          op: lt
+          value: 150
+repetition:
+  start_phase: plank_top
+  excursion_phase: bottom
+  return_phase: plank_top
+  count_on: return_complete
+  min_cycle_ms: 800
+metadata:
+  target_muscles: [Chest, Triceps, Shoulders]
+  difficulty: beginner
