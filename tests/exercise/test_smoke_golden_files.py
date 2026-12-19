@@ -6,7 +6,11 @@ from tests.fixtures.trace_loader import iter_golden_traces, load_trace
 from kinetiq.domain.replay import replay_golden
 
 
-@pytest.mark.parametrize("path", [p for p in iter_golden_traces() if p.name.endswith("_smoke.v1.json")])
+def _smoke_paths():
+    return [p for p in iter_golden_traces() if p.name.endswith("_smoke.v1.json")]
+
+
+@pytest.mark.parametrize("path", _smoke_paths())
 def test_smoke_golden_file_matches_expected(path):
     trace = load_trace(path)
     result = replay_golden(path)

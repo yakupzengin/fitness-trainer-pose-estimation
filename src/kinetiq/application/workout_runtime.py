@@ -165,6 +165,7 @@ class WorkoutRuntime:
         if sequence <= runtime.last_sequence:
             raise ValueError("stale sequence")
         runtime.last_sequence = sequence
+        session.samples_ingested += 1
 
         state = runtime.tracker.ingest(MovementSample(t_us=t_us, features=features))
         self._sync_counts(runtime)

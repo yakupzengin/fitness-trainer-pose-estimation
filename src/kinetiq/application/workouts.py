@@ -28,6 +28,7 @@ class WorkoutSession:
     current_set: int = 1
     completed_sets: int = 0
     set_rep_baseline: int = 0
+    samples_ingested: int = 0
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
 

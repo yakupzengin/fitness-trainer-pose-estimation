@@ -9,8 +9,40 @@ from flask import Flask, g, jsonify, request
 
 from kinetiq import __version__
 from kinetiq.application.workout_runtime import WorkoutRuntime
-from kinetiq.application.workouts import WorkoutRegistry
+from kinetiq.application.workouts import WorkoutRegistry, WorkoutSession, WorkoutStatus
 from kinetiq.capabilities.probes import run_all_probes
+
+
+def _score_payload(session: WorkoutSession) -> dict[str, object] | None:
+    from kinetiq.domain.assessment import summarize_session
+
+    if session.status != WorkoutStatus.FINISHED:
+        return None
+    score = summarize_session(session, samples_ingested=session.samples_ingested)
+    return {
+        "value": score.value,
+        "confidence": score.confidence,
+        "reason_codes": list(score.reason_codes),
+    }
+
+
+def _workout_payload(session: WorkoutSession) -> dict[str, object]:
+    body: dict[str, object] = {
+        "id": session.id,
+        "status": session.status,
+        "exercise_id": session.exercise_id,
+        "valid_reps": session.valid_reps,
+        "reps_in_set": session.reps_in_set,
+        "current_set": session.current_set,
+        "completed_sets": session.completed_sets,
+        "target_reps": session.target_reps,
+        "target_sets": session.target_sets,
+        "samples_ingested": session.samples_ingested,
+    }
+    score = _score_payload(session)
+    if score is not None:
+        body["score"] = score
+    return body
 
 
 def create_app(db_path: Path | None = None) -> Flask:
@@ -137,19 +169,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             session = registry.get(g.owner_id, workout_id)
         except KeyError:
             return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
-        return jsonify(
-            {
-                "id": session.id,
-                "status": session.status,
-                "exercise_id": session.exercise_id,
-                "valid_reps": session.valid_reps,
-                "reps_in_set": session.reps_in_set,
-                "current_set": session.current_set,
-                "completed_sets": session.completed_sets,
-                "target_reps": session.target_reps,
-                "target_sets": session.target_sets,
-            }
-        )
+        return jsonify(_workout_payload(session))
 
     @app.post("/api/v1/workouts/<workout_id>/actions")
     def workout_action(workout_id: str):
@@ -183,15 +203,7 @@ def create_app(db_path: Path | None = None) -> Flask:
             return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
         except ValueError as exc:
             return jsonify({"code": "conflict", "detail": str(exc)}), 409
-        body = {
-            "id": session.id,
-            "status": session.status,
-            "valid_reps": session.valid_reps,
-            "reps_in_set": session.reps_in_set,
-            "current_set": session.current_set,
-            "completed_sets": session.completed_sets,
-        }
-        return jsonify(body)
+        return jsonify(_workout_payload(session))
 
     @app.post("/api/v1/workouts/<workout_id>/samples")
     def workout_sample(workout_id: str):
@@ -223,6 +235,48 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "completed_holds": result.completed_holds,
                 "left_reps": result.left_reps,
                 "right_reps": result.right_reps,
+            }
+        )
+
+    @app.post("/api/v1/workouts/<workout_id>/landmarks")
+    def workout_landmarks(workout_id: str):
+        body = request.get_json(silent=True) or {}
+        t_us = body.get("t_us")
+        sequence = body.get("sequence")
+        landmarks = body.get("landmarks")
+        if t_us is None or sequence is None or not isinstance(landmarks, dict):
+            detail = "t_us, sequence, landmarks required"
+            return jsonify({"code": "invalid_request", "detail": detail}), 400
+        registry: WorkoutRegistry = app.config["workout_registry"]
+        runtime: WorkoutRuntime = app.config["workout_runtime"]
+        try:
+            session = registry.get(g.owner_id, workout_id)
+        except KeyError:
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+        from kinetiq.vision.features import compute_features_for_exercise
+
+        landmark_map = {str(k): v for k, v in landmarks.items()}
+        try:
+            features = compute_features_for_exercise(session.exercise_id, landmark_map)
+        except (KeyError, ValueError) as exc:
+            return jsonify({"code": "invalid_request", "detail": str(exc)}), 400
+        try:
+            result = runtime.ingest_sample(
+                g.owner_id,
+                workout_id,
+                t_us=int(t_us),
+                sequence=int(sequence),
+                features=features,
+            )
+        except KeyError:
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+        except ValueError as exc:
+            return jsonify({"code": "conflict", "detail": str(exc)}), 409
+        return jsonify(
+            {
+                "valid_reps": result.valid_reps,
+                "active_phase": result.active_phase,
+                "features": features,
             }
         )
 

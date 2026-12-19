@@ -15,20 +15,20 @@
 | E-01 | VERIFIED | 18 v2 defs, strict validate |
 | E-02 | IN_PROGRESS | Trackers + replay; Hypothesis timeline tests |
 | E-03 | IN_PROGRESS | 18 smoke replay witnesses; squat golden xfails on legacy |
-| E-04 | NOT_STARTED | |
-| V-01 | IN_PROGRESS | `geometry`, `vision.landmarks` |
+| V-01 | IN_PROGRESS | `geometry`, `vision.landmarks`, `vision.features` |
 | A-01 | IMPLEMENTED | health, catalog, guest cookie |
 | A-02 | IN_PROGRESS | sets/rest actions, pause epoch clears partial cycles |
 | A-03 | IN_PROGRESS | Alembic initial migration, `GET /api/v1/history`, `coach migrate` |
 | U-01 | IN_PROGRESS | Vite/React shell, catalog fetch, CI build |
-| E-04 | IN_PROGRESS | nullable `SessionScore` placeholder |
-| V-02 | IN_PROGRESS | frontend `camera/` types + readiness stub |
+| E-04 | IN_PROGRESS | `summarize_session`, finish `score` on API |
+| V-02 | IN_PROGRESS | landmarks API, camera permission, synthetic train |
+| U-02 | IN_PROGRESS | Train page + library navigation |
 | M-01, M-02, O-* | NOT_STARTED | |
 
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 171 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 177 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```
