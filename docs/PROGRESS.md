@@ -5,7 +5,7 @@
 - **Phase 2 in progress** (approved 2026-12-19).
 - Branch: `develop` @ baseline `4c1fa7f`.
 - Latest: see `git log -1`.
-- **M0** VERIFIED · **M1** partial · **M2** started.
+- **M0** VERIFIED · **M1** partial · **M2** in progress (API + Alembic + history + UI shell).
 
 ## Task ledger
 
@@ -19,20 +19,21 @@
 | V-01 | IN_PROGRESS | `geometry`, `vision.landmarks` |
 | A-01 | IMPLEMENTED | health, catalog, guest cookie |
 | A-02 | IN_PROGRESS | create/start/pause/resume/finish/samples API + runtime |
-| A-03 | IN_PROGRESS | SQLAlchemy `WorkoutRecord` smoke |
-| V-02, M-01, M-02, U-*, O-* | NOT_STARTED | |
+| A-03 | IN_PROGRESS | Alembic initial migration, `GET /api/v1/history`, `coach migrate` |
+| U-01 | IN_PROGRESS | Vite/React shell, catalog fetch, CI build |
+| V-02, M-01, M-02, O-* | NOT_STARTED | |
 
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 110 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 131 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```
 
 ## Next
 
-1. Wire A-03 finish → SQLite persist; Alembic initial migration.
-2. E-03 per-exercise smoke replay parametrize 18.
-3. `coach serve` entrypoint for v2 app.
-4. Frontend shell (U-01).
+1. E-03 golden traces + replay per exercise; flip squat target xfail when ready.
+2. A-02 sets/rest, terminal immutability, epoch on pause.
+3. Wire app startup to Alembic (reduce reliance on `create_all`).
+4. V-02 camera worker scaffold.

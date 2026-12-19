@@ -7,10 +7,24 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "lint": "echo \"frontend lint pending U-01\"",
-    "typecheck": "echo \"frontend typecheck pending U-01\"",
-    "test:unit": "echo \"frontend unit tests pending U-01\"",
-    "build": "echo \"frontend build pending U-01\"",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "tsc -b --noEmit",
+    "typecheck": "tsc -b --noEmit",
+    "test:unit": "vitest run",
     "e2e": "echo \"e2e pending O-02\""
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.8"
   }
 }

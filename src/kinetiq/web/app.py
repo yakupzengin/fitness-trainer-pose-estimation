@@ -83,7 +83,10 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.before_request
     def attach_guest():
         guest = request.cookies.get("kinetiq_guest")
-        if not guest and request.path.startswith("/api/v1/workouts"):
+        needs_guest = request.path.startswith("/api/v1/workouts") or request.path.startswith(
+            "/api/v1/history"
+        )
+        if not guest and needs_guest:
             guest = secrets.token_urlsafe(24)
             g.set_guest_cookie = guest
         g.owner_id = guest or "anonymous"
@@ -206,4 +209,48 @@ def create_app(db_path: Path | None = None) -> Flask:
             }
         )
 
+    @app.get("/api/v1/history")
+    def workout_history():
+        if g.owner_id == "anonymous":
+            return jsonify({"code": "unauthorized", "detail": "guest cookie required"}), 401
+        from kinetiq.infrastructure.history import list_workouts_for_owner
+
+        db = app.config["db_session_factory"]()
+        try:
+            rows = list_workouts_for_owner(db, g.owner_id)
+        finally:
+            db.close()
+        items = [
+            {
+                "id": row.id,
+                "exercise_id": row.exercise_id,
+                "status": row.status,
+                "valid_reps": row.valid_reps,
+                "target_reps": row.target_reps,
+                "finished_at": row.finished_at.isoformat() if row.finished_at else None,
+            }
+            for row in rows
+        ]
+        return jsonify({"items": items})
+
+    _register_frontend_shell(app)
     return app
+
+
+def _register_frontend_shell(app: Flask) -> None:
+    """Serve Vite production build when frontend/dist exists."""
+    dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    if not dist.is_dir():
+        return
+
+    from flask import abort, send_from_directory
+
+    @app.get("/", defaults={"ui_path": ""})
+    @app.get("/<path:ui_path>")
+    def spa(ui_path: str):
+        if ui_path.startswith("api/"):
+            abort(404)
+        asset = dist / ui_path
+        if ui_path and asset.is_file():
+            return send_from_directory(dist, ui_path)
+        return send_from_directory(dist, "index.html")

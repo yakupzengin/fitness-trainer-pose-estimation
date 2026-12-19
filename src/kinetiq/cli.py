@@ -59,6 +59,16 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_migrate(args: argparse.Namespace) -> int:
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config("alembic.ini")
+    target = args.revision or "head"
+    command.upgrade(cfg, target)
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     from kinetiq.web.app import create_app
 
@@ -96,6 +106,10 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--fixture", required=True)
     replay.add_argument("--expect-reps", type=int, default=None)
     replay.set_defaults(func=_cmd_replay)
+
+    migrate = sub.add_parser("migrate", help="Run Alembic migrations")
+    migrate.add_argument("--revision", default="head")
+    migrate.set_defaults(func=_cmd_migrate)
 
     serve = sub.add_parser("serve", help="Run Kinetiq API on loopback")
     serve.add_argument("--host", default="127.0.0.1")

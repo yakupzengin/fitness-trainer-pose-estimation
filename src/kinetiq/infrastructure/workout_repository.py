@@ -17,7 +17,7 @@ def save_finished(session: Session, workout: WorkoutSession) -> None:
         id=workout.id,
         owner_id=workout.owner_id,
         exercise_id=workout.exercise_id,
-        status=workout.status.value,
+        status=str(workout.status),
         valid_reps=workout.valid_reps,
         target_reps=workout.target_reps,
         target_sets=workout.target_sets,
