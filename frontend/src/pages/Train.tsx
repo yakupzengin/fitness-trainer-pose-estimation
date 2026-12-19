@@ -84,7 +84,7 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
   return (
     <section className="train">
       <button type="button" className="link" onClick={onBack}>
-        ← Kütüphane
+        ← Kütüphaneye dön
       </button>
       <h2>{displayName}</h2>
       <p className="meta">

@@ -29,6 +29,16 @@ class WorkoutRecord(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class GuestPreferences(Base):
+    __tablename__ = "guest_preferences"
+
+    owner_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    locale: Mapped[str] = mapped_column(String(8), default="tr")
+    theme: Mapped[str] = mapped_column(String(16), default="dark")
+    units: Mapped[str] = mapped_column(String(16), default="metric")
+    display_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
 def make_engine(db_path: Path):
     engine = create_engine(f"sqlite:///{db_path}", future=True)
     return engine

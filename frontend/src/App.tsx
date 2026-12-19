@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { apiGet } from "./api/client";
 import { History } from "./pages/History";
+import { Home } from "./pages/Home";
+import { Library } from "./pages/Library";
+import { Profile } from "./pages/Profile";
+import { Settings } from "./pages/Settings";
 import { Train } from "./pages/Train";
-
-type ExerciseItem = { id: string; display_name: string; mode: string };
+import type { ExerciseItem } from "./pages/types";
+import { AppShell, type NavId } from "./shell/AppShell";
 
 type View =
-  | { kind: "library" }
+  | { kind: "nav"; page: NavId }
   | { kind: "train"; exerciseId: string; displayName: string };
 
 export function App() {
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<View>({ kind: "library" });
+  const [view, setView] = useState<View>({ kind: "nav", page: "home" });
 
   useEffect(() => {
     apiGet<{ items: ExerciseItem[] }>("/api/v1/exercises")
@@ -22,47 +26,40 @@ export function App() {
 
   if (view.kind === "train") {
     return (
-      <main className="shell">
+      <AppShell active="library" onNavigate={(p) => setView({ kind: "nav", page: p })}>
         <Train
           exerciseId={view.exerciseId}
           displayName={view.displayName}
-          onBack={() => setView({ kind: "library" })}
+          onBack={() => setView({ kind: "nav", page: "library" })}
         />
-      </main>
+      </AppShell>
     );
   }
 
+  const page = view.page;
+
   return (
-    <main className="shell">
-      <header>
-        <h1>Kinetiq Coach</h1>
-        <p className="tagline">Hareket odaklı koçluk · v2 katalog</p>
-      </header>
+    <AppShell active={page} onNavigate={(p) => setView({ kind: "nav", page: p })}>
       {error && <p className="error">{error}</p>}
-      <section>
-        <h2>Geçmiş</h2>
-        <History />
-      </section>
-      <section>
-        <h2>Egzersizler ({exercises.length})</h2>
-        <ul className="grid">
-          {exercises.map((ex) => (
-            <li key={ex.id}>
-              <button
-                type="button"
-                className="card card-btn"
-                onClick={() =>
-                  setView({ kind: "train", exerciseId: ex.id, displayName: ex.display_name })
-                }
-              >
-                <strong>{ex.display_name}</strong>
-                <span>{ex.mode}</span>
-                <code>{ex.id}</code>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+      {page === "home" && (
+        <Home onGoLibrary={() => setView({ kind: "nav", page: "library" })} />
+      )}
+      {page === "library" && (
+        <Library
+          exercises={exercises}
+          onTrain={(exerciseId, displayName) =>
+            setView({ kind: "train", exerciseId, displayName })
+          }
+        />
+      )}
+      {page === "history" && (
+        <section>
+          <h2>Geçmiş</h2>
+          <History />
+        </section>
+      )}
+      {page === "profile" && <Profile />}
+      {page === "settings" && <Settings />}
+    </AppShell>
   );
 }

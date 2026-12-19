@@ -34,7 +34,7 @@ Open the URL Vite prints (usually `http://127.0.0.1:5173`).
 
 **One-process option (built UI only):** `npm run build` in `frontend/`, then only `uv run coach serve` serves `frontend/dist/` at `/`.
 
-If `coach serve` fails with `table workouts already exists`, pull latest (legacy DB is auto-stamped) or delete `instance/kinetiq.db` and restart.
+If `coach serve` fails with `table workouts already exists`, run `git pull` (empty `alembic_version` is auto-stamped) or delete `src/instance/kinetiq.db` and restart.
 
 Legacy app (pre-migration) remains at repo root (`app.py`). New code lives under `src/kinetiq/`.
 

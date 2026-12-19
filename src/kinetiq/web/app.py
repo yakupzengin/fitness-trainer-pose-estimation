@@ -118,8 +118,10 @@ def create_app(db_path: Path | None = None) -> Flask:
     @app.before_request
     def attach_guest():
         guest = request.cookies.get("kinetiq_guest")
-        needs_guest = request.path.startswith("/api/v1/workouts") or request.path.startswith(
-            "/api/v1/history"
+        needs_guest = (
+            request.path.startswith("/api/v1/workouts")
+            or request.path.startswith("/api/v1/history")
+            or request.path.startswith("/api/v1/me")
         )
         if not guest and needs_guest:
             guest = secrets.token_urlsafe(24)
@@ -277,6 +279,85 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "valid_reps": result.valid_reps,
                 "active_phase": result.active_phase,
                 "features": features,
+            }
+        )
+
+    def _require_owner():
+        if g.owner_id == "anonymous":
+            return jsonify({"code": "unauthorized", "detail": "guest cookie required"}), 401
+        return None
+
+    @app.get("/api/v1/me")
+    def get_me():
+        denied = _require_owner()
+        if denied:
+            return denied
+        from kinetiq.infrastructure.preferences import get_or_create_preferences
+
+        db = app.config["db_session_factory"]()
+        try:
+            prefs = get_or_create_preferences(db, g.owner_id)
+        finally:
+            db.close()
+        return jsonify(
+            {
+                "guest_ref": g.owner_id[-12:],
+                "preferences": {
+                    "locale": prefs.locale,
+                    "theme": prefs.theme,
+                    "units": prefs.units,
+                    "display_name": prefs.display_name,
+                },
+            }
+        )
+
+    @app.patch("/api/v1/me/preferences")
+    def patch_preferences():
+        denied = _require_owner()
+        if denied:
+            return denied
+        body = request.get_json(silent=True) or {}
+        from kinetiq.infrastructure.preferences import update_preferences
+
+        db = app.config["db_session_factory"]()
+        try:
+            prefs = update_preferences(
+                db,
+                g.owner_id,
+                locale=body.get("locale"),
+                theme=body.get("theme"),
+                units=body.get("units"),
+                display_name=body.get("display_name"),
+            )
+        except ValueError as exc:
+            return jsonify({"code": "invalid_request", "detail": str(exc)}), 400
+        finally:
+            db.close()
+        return jsonify(
+            {
+                "locale": prefs.locale,
+                "theme": prefs.theme,
+                "units": prefs.units,
+                "display_name": prefs.display_name,
+            }
+        )
+
+    @app.get("/api/v1/me/summary")
+    def get_me_summary():
+        denied = _require_owner()
+        if denied:
+            return denied
+        from kinetiq.infrastructure.stats import owner_summary
+
+        db = app.config["db_session_factory"]()
+        try:
+            summary = owner_summary(db, g.owner_id)
+        finally:
+            db.close()
+        return jsonify(
+            {
+                "finished_workouts": summary.finished_workouts,
+                "total_valid_reps": summary.total_valid_reps,
             }
         )
 

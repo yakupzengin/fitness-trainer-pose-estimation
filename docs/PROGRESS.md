@@ -18,17 +18,18 @@
 | V-01 | IN_PROGRESS | `geometry`, `vision.landmarks`, `vision.features` |
 | A-01 | IMPLEMENTED | health, catalog, guest cookie |
 | A-02 | IN_PROGRESS | sets/rest actions, pause epoch clears partial cycles |
-| A-03 | IN_PROGRESS | Alembic initial migration, `GET /api/v1/history`, `coach migrate` |
-| U-01 | IN_PROGRESS | Vite/React shell, catalog fetch, CI build |
+| A-03 | IN_PROGRESS | Alembic + history + guest preferences migration |
+| U-01 | IN_PROGRESS | App shell nav, theme tokens, EN/TR settings |
 | E-04 | IN_PROGRESS | `summarize_session`, finish `score` on API |
 | V-02 | IN_PROGRESS | landmarks API, camera permission, synthetic train |
-| U-02 | IN_PROGRESS | Train page + library navigation |
+| U-02 | IN_PROGRESS | Home/Library/History/Train journey |
+| U-03 | IN_PROGRESS | Profile + Settings + `/api/v1/me` |
 | M-01, M-02, O-* | NOT_STARTED | |
 
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 177 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 181 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```

@@ -1,12 +1,68 @@
 :root {
   color-scheme: dark;
   font-family: "Segoe UI", system-ui, sans-serif;
-  background: #0b0f14;
-  color: #e8eef5;
+  --bg: #0b0f14;
+  --text: #e8eef5;
+  --card: linear-gradient(160deg, #121a24, #0f141c);
+  --border: #243042;
+  background: var(--bg);
+  color: var(--text);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --text: #15202b;
+  --card: linear-gradient(160deg, #ffffff, #eef3f9);
+  --border: #c5d0de;
 }
 
 body {
   margin: 0;
+}
+
+.shell-wrap {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.nav-link {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.nav-link.active {
+  border-color: var(--border);
+  background: rgba(127, 156, 196, 0.15);
+  opacity: 1;
 }
 
 .shell {
@@ -39,10 +95,10 @@ header h1 {
 }
 
 .card {
-  border: 1px solid #243042;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1rem;
-  background: linear-gradient(160deg, #121a24, #0f141c);
+  background: var(--card);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -99,4 +155,54 @@ header h1 {
 
 .hint {
   font-size: 0.95rem;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.primary {
+  border-radius: 10px;
+  border: 1px solid #3d5270;
+  background: #2a5f9e;
+  color: #fff;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.form input,
+.form select {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  background: transparent;
+  color: inherit;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.5rem 1rem;
+}
+
+.kv dt {
+  opacity: 0.75;
 }
