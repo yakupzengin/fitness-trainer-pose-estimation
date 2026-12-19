@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
-from flask import Flask, jsonify, request
+import secrets
+
+from flask import Flask, g, jsonify, request
 
 from kinetiq import __version__
+from kinetiq.application.workouts import WorkoutRegistry
 from kinetiq.capabilities.probes import run_all_probes
 
 
 def create_app() -> Flask:
     app = Flask(__name__)
     app.config["KINETIQ_VERSION"] = __version__
+    app.config["workout_registry"] = WorkoutRegistry()
 
     @app.get("/healthz")
     def healthz():
@@ -63,14 +67,45 @@ def create_app() -> Flask:
         )
 
     @app.before_request
-    def ensure_guest_profile():
+    def attach_guest():
         guest = request.cookies.get("kinetiq_guest")
+        if not guest and request.path.startswith("/api/v1/workouts"):
+            guest = secrets.token_urlsafe(24)
+            g.set_guest_cookie = guest
+        g.owner_id = guest or "anonymous"
+
+    @app.after_request
+    def persist_guest_cookie(response):
+        guest = getattr(g, "set_guest_cookie", None)
         if guest:
-            return None
-        if request.path.startswith("/api/"):
-            # Anonymous catalog reads allowed without cookie.
-            if request.method == "GET" and request.path.startswith("/api/v1/exercises"):
-                return None
-        return None
+            response.set_cookie(
+                "kinetiq_guest",
+                guest,
+                httponly=True,
+                samesite="Lax",
+                max_age=60 * 60 * 24 * 365,
+            )
+        return response
+
+    @app.post("/api/v1/workouts")
+    def create_workout():
+        body = request.get_json(silent=True) or {}
+        exercise_id = body.get("exercise_id")
+        if not exercise_id:
+            return jsonify({"code": "invalid_request", "detail": "exercise_id required"}), 400
+        registry: WorkoutRegistry = app.config["workout_registry"]
+        owner_id = g.owner_id
+        if owner_id == "anonymous":
+            return jsonify({"code": "unauthorized", "detail": "guest cookie required"}), 401
+        try:
+            session = registry.create(
+                owner_id,
+                exercise_id,
+                target_reps=int(body.get("target_reps", 10)),
+                target_sets=int(body.get("target_sets", 3)),
+            )
+        except ValueError as exc:
+            return jsonify({"code": "conflict", "detail": str(exc)}), 409
+        return jsonify({"id": session.id, "status": session.status, "exercise_id": exercise_id}), 201
 
     return app
