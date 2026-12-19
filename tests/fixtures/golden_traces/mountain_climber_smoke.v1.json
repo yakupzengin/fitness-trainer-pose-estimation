@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "exercise_id": "mountain_climber",
+  "description": "Smoke witness for mountain_climber (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "left_angle": 160,
+        "right_angle": 160
+      }
+    },
+    {
+      "t_us": 350000,
+      "features": {
+        "left_angle": 80,
+        "right_angle": 160
+      }
+    },
+    {
+      "t_us": 500000,
+      "features": {
+        "left_angle": 80,
+        "right_angle": 160
+      }
+    },
+    {
+      "t_us": 1200000,
+      "features": {
+        "left_angle": 160,
+        "right_angle": 160
+      }
+    }
+  ],
+  "expected": {
+    "valid_reps": 1
+  }
+}

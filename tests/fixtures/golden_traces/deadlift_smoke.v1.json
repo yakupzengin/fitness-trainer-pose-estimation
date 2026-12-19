@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "exercise_id": "deadlift",
+  "description": "Smoke witness for deadlift (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "hip_hinge": 170
+      }
+    },
+    {
+      "t_us": 300000,
+      "features": {
+        "hip_hinge": 95
+      }
+    },
+    {
+      "t_us": 380000,
+      "features": {
+        "hip_hinge": 95
+      }
+    },
+    {
+      "t_us": 1400000,
+      "features": {
+        "hip_hinge": 170
+      }
+    },
+    {
+      "t_us": 1500000,
+      "features": {
+        "hip_hinge": 170
+      }
+    }
+  ],
+  "expected": {
+    "valid_reps": 1
+  }
+}

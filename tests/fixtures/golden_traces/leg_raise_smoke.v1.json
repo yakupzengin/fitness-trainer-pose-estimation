@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "exercise_id": "leg_raise",
+  "description": "Smoke witness for leg_raise (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "hip_flexion": 170
+      }
+    },
+    {
+      "t_us": 300000,
+      "features": {
+        "hip_flexion": 85
+      }
+    },
+    {
+      "t_us": 380000,
+      "features": {
+        "hip_flexion": 85
+      }
+    },
+    {
+      "t_us": 1200000,
+      "features": {
+        "hip_flexion": 170
+      }
+    },
+    {
+      "t_us": 1300000,
+      "features": {
+        "hip_flexion": 170
+      }
+    }
+  ],
+  "expected": {
+    "valid_reps": 1
+  }
+}

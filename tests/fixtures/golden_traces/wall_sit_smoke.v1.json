@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "exercise_id": "wall_sit",
+  "description": "Smoke witness for wall_sit (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "knee_flexion": 160
+      }
+    },
+    {
+      "t_us": 400000,
+      "features": {
+        "knee_flexion": 90
+      }
+    },
+    {
+      "t_us": 650000,
+      "features": {
+        "knee_flexion": 90
+      }
+    },
+    {
+      "t_us": 31150000,
+      "features": {
+        "knee_flexion": 90
+      }
+    }
+  ],
+  "expected": {
+    "completed_holds": 1
+  }
+}

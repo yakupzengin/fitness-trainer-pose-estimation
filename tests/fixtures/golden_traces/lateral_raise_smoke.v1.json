@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "exercise_id": "lateral_raise",
+  "description": "Smoke witness for lateral_raise (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "shoulder_abduction": 85
+      }
+    },
+    {
+      "t_us": 120000,
+      "features": {
+        "shoulder_abduction": 85
+      }
+    },
+    {
+      "t_us": 400000,
+      "features": {
+        "shoulder_abduction": 20
+      }
+    },
+    {
+      "t_us": 520000,
+      "features": {
+        "shoulder_abduction": 20
+      }
+    },
+    {
+      "t_us": 1400000,
+      "features": {
+        "shoulder_abduction": 85
+      }
+    },
+    {
+      "t_us": 1520000,
+      "features": {
+        "shoulder_abduction": 85
+      }
+    }
+  ],
+  "expected": {
+    "valid_reps": 1
+  }
+}

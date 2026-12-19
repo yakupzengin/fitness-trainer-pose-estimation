@@ -27,8 +27,11 @@ def create_app(db_path: Path | None = None) -> Flask:
     app.config["db_path"] = db_path
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    from kinetiq.infrastructure.schema import ensure_schema
+
+    ensure_schema(db_path)
     engine = make_engine(db_path)
-    app.config["db_session_factory"] = make_session_factory(engine)
+    app.config["db_session_factory"] = make_session_factory(engine, create_tables=False)
 
     @app.get("/healthz")
     def healthz():

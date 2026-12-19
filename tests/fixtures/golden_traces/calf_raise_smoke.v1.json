@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "exercise_id": "calf_raise",
+  "description": "Smoke witness for calf_raise (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "ankle_flexion": 170
+      }
+    },
+    {
+      "t_us": 300000,
+      "features": {
+        "ankle_flexion": 150
+      }
+    },
+    {
+      "t_us": 380000,
+      "features": {
+        "ankle_flexion": 150
+      }
+    },
+    {
+      "t_us": 1200000,
+      "features": {
+        "ankle_flexion": 170
+      }
+    },
+    {
+      "t_us": 1300000,
+      "features": {
+        "ankle_flexion": 170
+      }
+    }
+  ],
+  "expected": {
+    "valid_reps": 1
+  }
+}

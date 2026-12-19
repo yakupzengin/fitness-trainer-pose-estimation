@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "exercise_id": "plank",
+  "description": "Smoke witness for plank (generated)",
+  "samples": [
+    {
+      "t_us": 0,
+      "features": {
+        "body_line": 120
+      }
+    },
+    {
+      "t_us": 400000,
+      "features": {
+        "body_line": 170
+      }
+    },
+    {
+      "t_us": 650000,
+      "features": {
+        "body_line": 170
+      }
+    },
+    {
+      "t_us": 31150000,
+      "features": {
+        "body_line": 170
+      }
+    }
+  ],
+  "expected": {
+    "completed_holds": 1
+  }
+}

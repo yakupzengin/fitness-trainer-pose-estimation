@@ -34,6 +34,7 @@ def make_engine(db_path: Path):
     return engine
 
 
-def make_session_factory(engine):
-    Base.metadata.create_all(engine)
+def make_session_factory(engine, *, create_tables: bool = True):
+    if create_tables:
+        Base.metadata.create_all(engine)
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
