@@ -18,7 +18,7 @@
 | V-01 | IN_PROGRESS | `geometry`, `vision.landmarks`, `vision.features` |
 | A-01 | IMPLEMENTED | health, catalog, guest cookie |
 | A-02 | IN_PROGRESS | sets/rest; finished workout reload from SQLite on GET |
-| A-03 | IN_PROGRESS | Alembic + history + guest preferences migration |
+| A-03 | IN_PROGRESS | prefs, favorites, owner data delete, migrations through 0003 |
 | U-01 | IN_PROGRESS | App shell nav, theme tokens, EN/TR settings |
 | E-04 | IN_PROGRESS | `summarize_session`, finish `score` on API |
 | V-02 | IN_PROGRESS | landmarks API, camera permission, synthetic train |
@@ -29,7 +29,7 @@
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 182 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 184 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```

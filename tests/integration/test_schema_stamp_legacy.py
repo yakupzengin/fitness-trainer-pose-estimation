@@ -17,7 +17,7 @@ def test_ensure_schema_stamps_empty_alembic_version(tmp_path: Path):
     assert _alembic_revision(db_path) is None
 
     ensure_schema(db_path)
-    assert _alembic_revision(db_path) == "20251219_0002"
+    assert _alembic_revision(db_path) == "20251219_0003"
 
 
 def _alembic_revision(db_path: Path) -> str | None:
@@ -43,7 +43,7 @@ def test_ensure_schema_stamps_legacy_create_all_db(tmp_path: Path):
     assert _table_exists(db_path, "alembic_version")
     with sqlite_engine(db_path).connect() as conn:
         rev = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-    assert rev == "20251219_0002"
+    assert rev == "20251219_0003"
 
 
 def _table_exists(db_path: Path, name: str) -> bool:

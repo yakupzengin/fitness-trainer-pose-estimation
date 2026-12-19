@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiGet, apiPatch } from "../api/client";
+import { apiDelete, apiGet, apiPatch } from "../api/client";
 import type { MeProfile } from "./types";
 
 export function Settings() {
@@ -76,6 +76,22 @@ export function Settings() {
         </button>
       </form>
       {message && <p className="hint">{message}</p>}
+      <section className="danger-zone">
+        <h3>Gizlilik</h3>
+        <p className="hint">Bu cihazdaki geçmiş, favoriler ve ayarları kalıcı olarak siler.</p>
+        <button
+          type="button"
+          className="danger"
+          onClick={() => {
+            if (!confirm("Tüm yerel veriler silinsin mi?")) return;
+            void apiDelete("/api/v1/me/data")
+              .then(() => setMessage("Veriler silindi."))
+              .catch((e) => setMessage(e instanceof Error ? e.message : "Silinemedi"));
+          }}
+        >
+          Verilerimi sil
+        </button>
+      </section>
     </section>
   );
 }

@@ -234,3 +234,47 @@ header h1 {
   border: 1px solid var(--border);
   background: #000;
 }
+
+.card-li {
+  position: relative;
+  list-style: none;
+}
+
+.card-li .fav {
+  position: absolute;
+  z-index: 2;
+  top: 0.55rem;
+  right: 0.55rem;
+  border: none;
+  background: transparent;
+  color: #f5c542;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.countdown {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.danger-zone {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.danger {
+  border-radius: 10px;
+  border: 1px solid #8b3a3a;
+  background: #3a1515;
+  color: #ffd5d5;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}

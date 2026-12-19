@@ -364,6 +364,69 @@ def create_app(db_path: Path | None = None) -> Flask:
             }
         )
 
+    @app.get("/api/v1/me/favorites")
+    def list_favorites_v1():
+        denied = _require_owner()
+        if denied:
+            return denied
+        from kinetiq.infrastructure.favorites import list_favorites
+
+        db = app.config["db_session_factory"]()
+        try:
+            ids = list_favorites(db, g.owner_id)
+        finally:
+            db.close()
+        return jsonify({"items": ids})
+
+    @app.put("/api/v1/me/favorites/<exercise_id>")
+    def put_favorite(exercise_id: str):
+        denied = _require_owner()
+        if denied:
+            return denied
+        from kinetiq.infrastructure.favorites import add_favorite
+
+        db = app.config["db_session_factory"]()
+        try:
+            add_favorite(db, g.owner_id, exercise_id)
+        except ValueError as exc:
+            return jsonify({"code": "not_found", "detail": str(exc)}), 404
+        finally:
+            db.close()
+        return jsonify({"exercise_id": exercise_id, "favorite": True})
+
+    @app.delete("/api/v1/me/favorites/<exercise_id>")
+    def delete_favorite(exercise_id: str):
+        denied = _require_owner()
+        if denied:
+            return denied
+        from kinetiq.infrastructure.favorites import remove_favorite
+
+        db = app.config["db_session_factory"]()
+        try:
+            remove_favorite(db, g.owner_id, exercise_id)
+        finally:
+            db.close()
+        return "", 204
+
+    @app.delete("/api/v1/me/data")
+    def delete_owner_data():
+        denied = _require_owner()
+        if denied:
+            return denied
+        from sqlalchemy import delete
+
+        from kinetiq.infrastructure.db import ExerciseFavorite, GuestPreferences, WorkoutRecord
+
+        db = app.config["db_session_factory"]()
+        try:
+            db.execute(delete(WorkoutRecord).where(WorkoutRecord.owner_id == g.owner_id))
+            db.execute(delete(ExerciseFavorite).where(ExerciseFavorite.owner_id == g.owner_id))
+            db.execute(delete(GuestPreferences).where(GuestPreferences.owner_id == g.owner_id))
+            db.commit()
+        finally:
+            db.close()
+        return "", 204
+
     @app.get("/api/v1/me/summary")
     def get_me_summary():
         denied = _require_owner()

@@ -1,7 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiGet, apiPost } from "../api/client";
 import { CameraPreview } from "../camera/CameraPreview";
-import { SYNTHETIC_SQUAT_FRAMES } from "../camera/syntheticSquat";
+import { runSyntheticWorkerReplay } from "../camera/runSyntheticWorkerReplay";
 import { useCameraPermission } from "../camera/useCameraPermission";
 
 type Props = {
@@ -31,6 +31,14 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
   const [status, setStatus] = useState<string>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [score, setScore] = useState<number | null>(null);
+  const [cameraView, setCameraView] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    void apiGet<{ camera_view: string; features: string[] }>(`/api/v1/exercises/${exerciseId}`)
+      .then((d) => setCameraView(d.camera_view))
+      .catch(() => setCameraView(null));
+  }, [exerciseId]);
 
   const applyWorkout = (w: WorkoutPayload) => {
     setStatus(w.status);
@@ -57,6 +65,11 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
   const begin = useCallback(async () => {
     setMessage(null);
     setScore(null);
+    for (const n of [3, 2, 1]) {
+      setCountdown(n);
+      await new Promise((r) => setTimeout(r, 700));
+    }
+    setCountdown(null);
     try {
       const created = await apiPost<{ id: string }>("/api/v1/workouts", {
         exercise_id: exerciseId,
@@ -80,20 +93,15 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
       setMessage("Sentetik demo şimdilik yalnızca squat için.");
       return;
     }
-    setMessage("Sentetik squat akışı oynatılıyor…");
+    setMessage("Worker + sentetik squat akışı…");
     try {
-      for (let seq = 0; seq < SYNTHETIC_SQUAT_FRAMES.length; seq++) {
-        const frame = SYNTHETIC_SQUAT_FRAMES[seq];
+      await runSyntheticWorkerReplay(async (seq, t_us, landmarks) => {
         const res = await apiPost<{ valid_reps: number }>(
           `/api/v1/workouts/${workoutId}/landmarks`,
-          {
-            t_us: frame.t_us,
-            sequence: seq,
-            landmarks: frame.landmarks,
-          },
+          { t_us, sequence: seq, landmarks },
         );
         setValidReps(res.valid_reps);
-      }
+      });
       const detail = await apiGet<WorkoutPayload>(`/api/v1/workouts/${workoutId}`);
       applyWorkout(detail);
       setMessage("Rep tamamlandı (sentetik).");
@@ -118,6 +126,12 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
         ← Kütüphaneye dön
       </button>
       <h2>{displayName}</h2>
+      {countdown !== null && <p className="countdown">{countdown}</p>}
+      {cameraView && (
+        <p className="hint">
+          Önerilen kamera: <code>{cameraView}</code>
+        </p>
+      )}
       <p className="meta">
         Kamera: <code>{permission}</code> · durum: <code>{status}</code> · set{" "}
         <strong>{currentSet}</strong> · set içi tekrar <strong>{repsInSet}</strong>

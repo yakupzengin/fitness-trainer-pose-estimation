@@ -29,6 +29,13 @@ class WorkoutRecord(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class ExerciseFavorite(Base):
+    __tablename__ = "exercise_favorites"
+
+    owner_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    exercise_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
 class GuestPreferences(Base):
     __tablename__ = "guest_preferences"
 

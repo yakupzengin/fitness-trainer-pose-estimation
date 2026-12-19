@@ -6,10 +6,15 @@ export function Profile() {
   const [profile, setProfile] = useState<MeProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [favorites, setFavorites] = useState<string[]>([]);
+
   useEffect(() => {
-    apiGet<MeProfile>("/api/v1/me")
+    void apiGet<MeProfile>("/api/v1/me")
       .then(setProfile)
       .catch((e) => setError(e instanceof Error ? e.message : "Profil yüklenemedi"));
+    void apiGet<{ items: string[] }>("/api/v1/me/favorites")
+      .then((f) => setFavorites(f.items))
+      .catch(() => setFavorites([]));
   }, []);
 
   if (error) return <p className="error">{error}</p>;
@@ -33,7 +38,19 @@ export function Profile() {
         <dt>Birim</dt>
         <dd>{prefs.units}</dd>
       </dl>
-      <p className="hint">Tam hesap yok; ileride ayarlardan adını güncelleyebilirsin.</p>
+      <h3>Favori egzersizler</h3>
+      {favorites.length === 0 ? (
+        <p className="hint">Kütüphanede ☆ ile favori ekleyebilirsin.</p>
+      ) : (
+        <ul>
+          {favorites.map((id) => (
+            <li key={id}>
+              <code>{id}</code>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">Tam hesap yok; ayarlardan adını güncelleyebilirsin.</p>
     </section>
   );
 }
