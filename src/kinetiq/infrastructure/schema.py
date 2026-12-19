@@ -21,6 +21,17 @@ def _sqlite_has_table(db_path: Path, table_name: str) -> bool:
         conn.close()
 
 
+def _alembic_revision(db_path: Path) -> str | None:
+    if not _sqlite_has_table(db_path, "alembic_version"):
+        return None
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute("SELECT version_num FROM alembic_version LIMIT 1").fetchone()
+        return str(row[0]) if row and row[0] else None
+    finally:
+        conn.close()
+
+
 def ensure_schema(db_path: Path, repo_root: Path | None = None) -> None:
     """Apply Alembic migrations to the SQLite file at ``db_path``."""
     from alembic import command
@@ -33,9 +44,9 @@ def ensure_schema(db_path: Path, repo_root: Path | None = None) -> None:
     cfg.set_main_option("script_location", str(root / "migrations"))
 
     has_workouts = _sqlite_has_table(db_path, "workouts")
-    has_alembic = _sqlite_has_table(db_path, "alembic_version")
-    # Legacy DBs created via SQLAlchemy create_all before Alembic wiring.
-    if has_workouts and not has_alembic:
+    revision = _alembic_revision(db_path)
+    # Legacy DBs: create_all and/or empty `alembic_version` without a revision row.
+    if has_workouts and revision is None:
         command.stamp(cfg, "head")
         return
 
