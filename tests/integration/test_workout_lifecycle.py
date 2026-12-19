@@ -3,12 +3,14 @@
 from kinetiq.web.app import create_app
 
 
-def _cookie_client():
-    return create_app().test_client()
+def _cookie_client(tmp_path):
+    from kinetiq.web.app import create_app
+
+    return create_app(db_path=tmp_path / "kinetiq.db").test_client()
 
 
-def test_squat_workout_counts_rep_via_samples():
-    client = _cookie_client()
+def test_squat_workout_counts_rep_via_samples(tmp_path):
+    client = _cookie_client(tmp_path)
     created = client.post("/api/v1/workouts", json={"exercise_id": "squat", "target_reps": 5})
     workout_id = created.get_json()["id"]
     client.post(f"/api/v1/workouts/{workout_id}/actions", json={"action": "start"})
@@ -43,8 +45,10 @@ def test_squat_workout_counts_rep_via_samples():
     assert blocked.status_code == 409
 
 
-def test_owners_isolated():
-    app = create_app()
+def test_owners_isolated(tmp_path):
+    from kinetiq.web.app import create_app
+
+    app = create_app(db_path=tmp_path / "a.db")
     a = app.test_client()
     b = app.test_client()
     ra = a.post("/api/v1/workouts", json={"exercise_id": "squat"})

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+from pathlib import Path
 
 from flask import Flask, g, jsonify, request
 
@@ -12,12 +13,22 @@ from kinetiq.application.workouts import WorkoutRegistry
 from kinetiq.capabilities.probes import run_all_probes
 
 
-def create_app() -> Flask:
+def create_app(db_path: Path | None = None) -> Flask:
     app = Flask(__name__)
     app.config["KINETIQ_VERSION"] = __version__
     registry = WorkoutRegistry()
     app.config["workout_registry"] = registry
     app.config["workout_runtime"] = WorkoutRuntime(registry)
+
+    if db_path is None:
+        db_path = Path(app.instance_path) / "kinetiq.db"
+    from kinetiq.infrastructure.db import make_engine, make_session_factory
+
+    app.config["db_path"] = db_path
+    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    engine = make_engine(db_path)
+    app.config["db_session_factory"] = make_session_factory(engine)
 
     @app.get("/healthz")
     def healthz():
@@ -146,6 +157,13 @@ def create_app() -> Flask:
                 session = runtime.resume(owner_id, workout_id)
             elif action == "finish":
                 session = runtime.finish(owner_id, workout_id)
+                from kinetiq.infrastructure.workout_repository import save_finished
+
+                db = app.config["db_session_factory"]()
+                try:
+                    save_finished(db, session)
+                finally:
+                    db.close()
             else:
                 return jsonify({"code": "invalid_request", "detail": "unknown action"}), 400
         except KeyError:
