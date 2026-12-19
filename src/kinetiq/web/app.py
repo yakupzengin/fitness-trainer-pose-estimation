@@ -106,6 +106,8 @@ def create_app() -> Flask:
             )
         except ValueError as exc:
             return jsonify({"code": "conflict", "detail": str(exc)}), 409
-        return jsonify({"id": session.id, "status": session.status, "exercise_id": exercise_id}), 201
+        return jsonify(
+            {"id": session.id, "status": session.status, "exercise_id": exercise_id}
+        ), 201
 
     return app

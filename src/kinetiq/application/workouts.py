@@ -6,7 +6,6 @@ import secrets
 import time
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Dict
 
 
 class WorkoutStatus(StrEnum):
@@ -31,7 +30,7 @@ class WorkoutSession:
 
 class WorkoutRegistry:
     def __init__(self) -> None:
-        self._by_owner: Dict[str, Dict[str, WorkoutSession]] = {}
+        self._by_owner: dict[str, dict[str, WorkoutSession]] = {}
 
     def create(
         self,
@@ -42,9 +41,7 @@ class WorkoutRegistry:
         target_sets: int = 3,
     ) -> WorkoutSession:
         owner_sessions = self._by_owner.setdefault(owner_id, {})
-        open_sessions = [
-            s for s in owner_sessions.values() if s.status != WorkoutStatus.FINISHED
-        ]
+        open_sessions = [s for s in owner_sessions.values() if s.status != WorkoutStatus.FINISHED]
         if open_sessions:
             raise ValueError("owner already has an open workout")
 

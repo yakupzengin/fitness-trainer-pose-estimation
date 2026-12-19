@@ -1,5 +1,3 @@
-import math
-
 import pytest
 
 from kinetiq.domain.geometry import GeometryError, angle_degrees
