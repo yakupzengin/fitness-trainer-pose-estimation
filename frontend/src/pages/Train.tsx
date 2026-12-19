@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { apiGet, apiPost } from "../api/client";
+import { CameraPreview } from "../camera/CameraPreview";
 import { SYNTHETIC_SQUAT_FRAMES } from "../camera/syntheticSquat";
 import { useCameraPermission } from "../camera/useCameraPermission";
 
@@ -9,23 +10,53 @@ type Props = {
   onBack: () => void;
 };
 
-type Workout = {
+type WorkoutPayload = {
   id: string;
   status: string;
   valid_reps: number;
+  reps_in_set: number;
+  current_set: number;
+  completed_sets: number;
+  target_reps: number;
   score?: { value: number | null; confidence: number | null };
 };
 
 export function Train({ exerciseId, displayName, onBack }: Props) {
   const { permission, request: requestCamera } = useCameraPermission();
+  const [cameraOn, setCameraOn] = useState(false);
   const [workoutId, setWorkoutId] = useState<string | null>(null);
   const [validReps, setValidReps] = useState(0);
+  const [repsInSet, setRepsInSet] = useState(0);
+  const [currentSet, setCurrentSet] = useState(1);
   const [status, setStatus] = useState<string>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [score, setScore] = useState<number | null>(null);
 
+  const applyWorkout = (w: WorkoutPayload) => {
+    setStatus(w.status);
+    setValidReps(w.valid_reps);
+    setRepsInSet(w.reps_in_set);
+    setCurrentSet(w.current_set);
+  };
+
+  const action = useCallback(
+    async (name: string) => {
+      if (!workoutId) return;
+      const res = await apiPost<WorkoutPayload>(`/api/v1/workouts/${workoutId}/actions`, {
+        action: name,
+      });
+      applyWorkout(res);
+      if (name === "finish") {
+        const full = await apiGet<WorkoutPayload>(`/api/v1/workouts/${workoutId}`);
+        setScore(full.score?.value ?? null);
+      }
+    },
+    [workoutId],
+  );
+
   const begin = useCallback(async () => {
     setMessage(null);
+    setScore(null);
     try {
       const created = await apiPost<{ id: string }>("/api/v1/workouts", {
         exercise_id: exerciseId,
@@ -33,15 +64,18 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
         target_sets: 3,
       });
       setWorkoutId(created.id);
-      await apiPost(`/api/v1/workouts/${created.id}/actions`, { action: "start" });
-      setStatus("active");
+      const started = await apiPost<WorkoutPayload>(
+        `/api/v1/workouts/${created.id}/actions`,
+        { action: "start" },
+      );
+      applyWorkout(started);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Workout başlatılamadı");
     }
   }, [exerciseId]);
 
   const runSyntheticRep = useCallback(async () => {
-    if (!workoutId) return;
+    if (!workoutId || status !== "active") return;
     if (exerciseId !== "squat") {
       setMessage("Sentetik demo şimdilik yalnızca squat için.");
       return;
@@ -60,26 +94,23 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
         );
         setValidReps(res.valid_reps);
       }
+      const detail = await apiGet<WorkoutPayload>(`/api/v1/workouts/${workoutId}`);
+      applyWorkout(detail);
       setMessage("Rep tamamlandı (sentetik).");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Örnek gönderilemedi");
     }
-  }, [workoutId, exerciseId]);
+  }, [workoutId, exerciseId, status]);
 
-  const finish = useCallback(async () => {
-    if (!workoutId) return;
-    try {
-      const res = await apiPost<Workout>(`/api/v1/workouts/${workoutId}/actions`, {
-        action: "finish",
-      });
-      setStatus(res.status);
-      setValidReps(res.valid_reps);
-      const full = await apiGet<Workout>(`/api/v1/workouts/${workoutId}`);
-      setScore(full.score?.value ?? null);
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Bitirilemedi");
-    }
-  }, [workoutId]);
+  const enableCamera = useCallback(async () => {
+    const ok = await requestCamera();
+    setCameraOn(ok);
+  }, [requestCamera]);
+
+  const isActive = status === "active";
+  const isPaused = status === "paused";
+  const isResting = status === "resting";
+  const isFinished = status === "finished";
 
   return (
     <section className="train">
@@ -88,24 +119,61 @@ export function Train({ exerciseId, displayName, onBack }: Props) {
       </button>
       <h2>{displayName}</h2>
       <p className="meta">
-        Kamera: <code>{permission}</code> · durum: <code>{status}</code>
+        Kamera: <code>{permission}</code> · durum: <code>{status}</code> · set{" "}
+        <strong>{currentSet}</strong> · set içi tekrar <strong>{repsInSet}</strong>
       </p>
+      <CameraPreview enabled={cameraOn} />
       <div className="train-actions">
         {!workoutId && (
           <button type="button" onClick={begin}>
             Antrenmana başla
           </button>
         )}
-        {workoutId && status === "active" && (
+        {workoutId && !isFinished && (
           <>
-            <button type="button" onClick={() => requestCamera()}>
-              Kamera izni dene
+            <button type="button" onClick={enableCamera}>
+              Kamera önizleme
             </button>
-            <button type="button" onClick={runSyntheticRep}>
-              Sentetik 1 rep (demo)
-            </button>
-            <button type="button" onClick={finish}>
-              Bitir
+            {isActive && (
+              <>
+                <button type="button" onClick={runSyntheticRep}>
+                  Sentetik 1 rep
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void action("pause").catch((e) => setMessage(String(e)))}
+                >
+                  Duraklat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void action("end_set").catch((e) => setMessage(String(e)))}
+                >
+                  Seti bitir
+                </button>
+              </>
+            )}
+            {isPaused && (
+              <button
+                type="button"
+                onClick={() => void action("resume").catch((e) => setMessage(String(e)))}
+              >
+                Devam
+              </button>
+            )}
+            {isResting && (
+              <button
+                type="button"
+                onClick={() => void action("begin_set").catch((e) => setMessage(String(e)))}
+              >
+                Sonraki set
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => void action("finish").catch((e) => setMessage(String(e)))}
+            >
+              Antrenmanı bitir
             </button>
           </>
         )}

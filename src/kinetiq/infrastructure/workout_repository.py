@@ -25,3 +25,20 @@ def save_finished(session: Session, workout: WorkoutSession) -> None:
     )
     session.merge(row)
     session.commit()
+
+
+def load_finished(session: Session, owner_id: str, workout_id: str) -> WorkoutSession | None:
+    row = session.get(WorkoutRecord, workout_id)
+    if row is None or row.owner_id != owner_id or row.status != "finished":
+        return None
+    samples = max(1, row.valid_reps) if row.valid_reps else 0
+    return WorkoutSession(
+        id=row.id,
+        owner_id=row.owner_id,
+        exercise_id=row.exercise_id,
+        status=WorkoutStatus.FINISHED,
+        valid_reps=row.valid_reps,
+        target_reps=row.target_reps,
+        target_sets=row.target_sets,
+        samples_ingested=samples,
+    )

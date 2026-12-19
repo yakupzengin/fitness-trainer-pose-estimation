@@ -206,3 +206,31 @@ header h1 {
 .kv dt {
   opacity: 0.75;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filters input,
+.filters select {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.65rem;
+  background: transparent;
+  color: inherit;
+}
+
+.camera-preview {
+  margin: 1rem 0;
+}
+
+.camera-video {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #000;
+}

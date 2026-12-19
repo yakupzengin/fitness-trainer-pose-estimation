@@ -170,7 +170,15 @@ def create_app(db_path: Path | None = None) -> Flask:
         try:
             session = registry.get(g.owner_id, workout_id)
         except KeyError:
-            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+            from kinetiq.infrastructure.workout_repository import load_finished
+
+            db = app.config["db_session_factory"]()
+            try:
+                session = load_finished(db, g.owner_id, workout_id)
+            finally:
+                db.close()
+            if session is None:
+                return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
         return jsonify(_workout_payload(session))
 
     @app.post("/api/v1/workouts/<workout_id>/actions")
@@ -179,6 +187,20 @@ def create_app(db_path: Path | None = None) -> Flask:
         action = body.get("action")
         runtime: WorkoutRuntime = app.config["workout_runtime"]
         owner_id = g.owner_id
+        registry = app.config["workout_registry"]
+        try:
+            registry.get(owner_id, workout_id)
+        except KeyError:
+            from kinetiq.infrastructure.workout_repository import load_finished
+
+            db = app.config["db_session_factory"]()
+            try:
+                persisted = load_finished(db, owner_id, workout_id)
+            finally:
+                db.close()
+            if persisted is not None:
+                return jsonify({"code": "conflict", "detail": "workout finalized"}), 409
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
         try:
             if action == "start":
                 session = runtime.start(owner_id, workout_id)
