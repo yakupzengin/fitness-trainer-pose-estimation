@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiGet } from "./api/client";
+import { History } from "./pages/History";
 import { Train } from "./pages/Train";
 
 type ExerciseItem = { id: string; display_name: string; mode: string };
@@ -38,6 +39,10 @@ export function App() {
         <p className="tagline">Hareket odaklı koçluk · v2 katalog</p>
       </header>
       {error && <p className="error">{error}</p>}
+      <section>
+        <h2>Geçmiş</h2>
+        <History />
+      </section>
       <section>
         <h2>Egzersizler ({exercises.length})</h2>
         <ul className="grid">
