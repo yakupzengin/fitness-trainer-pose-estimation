@@ -38,6 +38,11 @@ class HoldTracker:
             active_phase=None, hold_ms=0, completed_holds=0, last_t_us=None
         )
 
+    def abandon_in_progress_cycle(self) -> None:
+        for pid in self._phase_enter_since_us:
+            self._phase_enter_since_us[pid] = None
+        self._state.active_phase = None
+
     def _phase_matches(self, phase_id: str, phase: PhaseDef, features: dict[str, float]) -> bool:
         if not evaluate_predicate(phase.enter, features):
             return False

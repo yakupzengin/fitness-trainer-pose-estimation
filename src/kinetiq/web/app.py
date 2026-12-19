@@ -140,6 +140,9 @@ def create_app(db_path: Path | None = None) -> Flask:
                 "status": session.status,
                 "exercise_id": session.exercise_id,
                 "valid_reps": session.valid_reps,
+                "reps_in_set": session.reps_in_set,
+                "current_set": session.current_set,
+                "completed_sets": session.completed_sets,
                 "target_reps": session.target_reps,
                 "target_sets": session.target_sets,
             }
@@ -167,13 +170,24 @@ def create_app(db_path: Path | None = None) -> Flask:
                     save_finished(db, session)
                 finally:
                     db.close()
+            elif action == "end_set":
+                session = runtime.end_set(owner_id, workout_id)
+            elif action == "begin_set":
+                session = runtime.begin_set(owner_id, workout_id)
             else:
                 return jsonify({"code": "invalid_request", "detail": "unknown action"}), 400
         except KeyError:
             return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
         except ValueError as exc:
             return jsonify({"code": "conflict", "detail": str(exc)}), 409
-        body = {"id": session.id, "status": session.status, "valid_reps": session.valid_reps}
+        body = {
+            "id": session.id,
+            "status": session.status,
+            "valid_reps": session.valid_reps,
+            "reps_in_set": session.reps_in_set,
+            "current_set": session.current_set,
+            "completed_sets": session.completed_sets,
+        }
         return jsonify(body)
 
     @app.post("/api/v1/workouts/<workout_id>/samples")

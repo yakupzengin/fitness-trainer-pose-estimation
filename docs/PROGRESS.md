@@ -18,7 +18,7 @@
 | E-04 | NOT_STARTED | |
 | V-01 | IN_PROGRESS | `geometry`, `vision.landmarks` |
 | A-01 | IMPLEMENTED | health, catalog, guest cookie |
-| A-02 | IN_PROGRESS | create/start/pause/resume/finish/samples API + runtime |
+| A-02 | IN_PROGRESS | sets/rest actions, pause epoch clears partial cycles |
 | A-03 | IN_PROGRESS | Alembic initial migration, `GET /api/v1/history`, `coach migrate` |
 | U-01 | IN_PROGRESS | Vite/React shell, catalog fetch, CI build |
 | V-02, M-01, M-02, O-* | NOT_STARTED | |
@@ -26,7 +26,7 @@
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 131 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 133 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```

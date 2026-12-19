@@ -12,6 +12,7 @@ class WorkoutStatus(StrEnum):
     CREATED = "created"
     ACTIVE = "active"
     PAUSED = "paused"
+    RESTING = "resting"
     FINISHED = "finished"
 
 
@@ -24,8 +25,15 @@ class WorkoutSession:
     target_reps: int = 10
     target_sets: int = 3
     valid_reps: int = 0
+    current_set: int = 1
+    completed_sets: int = 0
+    set_rep_baseline: int = 0
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
+
+    @property
+    def reps_in_set(self) -> int:
+        return max(0, self.valid_reps - self.set_rep_baseline)
 
 
 class WorkoutRegistry:
@@ -65,6 +73,28 @@ class WorkoutRegistry:
         session = self.get(owner_id, workout_id)
         if session.status != WorkoutStatus.CREATED:
             raise ValueError("invalid transition")
+        session.status = WorkoutStatus.ACTIVE
+        session.set_rep_baseline = session.valid_reps
+        session.updated_at = time.time()
+        return session
+
+    def end_set(self, owner_id: str, workout_id: str) -> WorkoutSession:
+        session = self.get(owner_id, workout_id)
+        if session.status not in {WorkoutStatus.ACTIVE, WorkoutStatus.PAUSED}:
+            raise ValueError("invalid transition")
+        session.completed_sets += 1
+        session.status = WorkoutStatus.RESTING
+        session.updated_at = time.time()
+        return session
+
+    def begin_set(self, owner_id: str, workout_id: str) -> WorkoutSession:
+        session = self.get(owner_id, workout_id)
+        if session.status != WorkoutStatus.RESTING:
+            raise ValueError("invalid transition")
+        if session.completed_sets >= session.target_sets:
+            raise ValueError("all sets completed")
+        session.current_set = session.completed_sets + 1
+        session.set_rep_baseline = session.valid_reps
         session.status = WorkoutStatus.ACTIVE
         session.updated_at = time.time()
         return session

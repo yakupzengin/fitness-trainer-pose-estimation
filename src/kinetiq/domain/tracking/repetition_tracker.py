@@ -39,6 +39,15 @@ class RepetitionTracker:
         self._saw_excursion = False
         self._cycle_start_us = None
 
+    def abandon_in_progress_cycle(self) -> None:
+        """Drop partial cycle state without changing completed rep count."""
+        for pid in self._phase_enter_since_us:
+            self._phase_enter_since_us[pid] = None
+        self._state.active_phase = None
+        self._in_cycle = False
+        self._saw_excursion = False
+        self._cycle_start_us = None
+
     def _phase_matches(self, phase_id: str, phase: PhaseDef, features: dict[str, float]) -> bool:
         if not evaluate_predicate(phase.enter, features):
             return False

@@ -78,18 +78,45 @@ class WorkoutRuntime:
             runtime = self._active[key]
         return runtime
 
+    def _abandon_cycle(self, runtime: _ActiveWorkout) -> None:
+        tracker = runtime.tracker
+        if isinstance(tracker, (RepetitionTracker, BilateralRepetitionTracker, HoldTracker)):
+            tracker.abandon_in_progress_cycle()
+
     def pause(self, owner_id: str, workout_id: str) -> WorkoutSession:
-        session = self._registry.get(owner_id, workout_id)
+        runtime = self.get_runtime(owner_id, workout_id)
+        session = runtime.session
         if session.status != WorkoutStatus.ACTIVE:
             raise ValueError("invalid transition")
+        self._abandon_cycle(runtime)
+        runtime.epoch += 1
+        runtime.last_sequence = -1
         session.status = WorkoutStatus.PAUSED
         return session
 
     def resume(self, owner_id: str, workout_id: str) -> WorkoutSession:
-        session = self._registry.get(owner_id, workout_id)
+        runtime = self.get_runtime(owner_id, workout_id)
+        session = runtime.session
         if session.status != WorkoutStatus.PAUSED:
             raise ValueError("invalid transition")
+        runtime.epoch += 1
         session.status = WorkoutStatus.ACTIVE
+        return session
+
+    def end_set(self, owner_id: str, workout_id: str) -> WorkoutSession:
+        runtime = self.get_runtime(owner_id, workout_id)
+        session = self._registry.end_set(owner_id, workout_id)
+        self._abandon_cycle(runtime)
+        runtime.epoch += 1
+        runtime.last_sequence = -1
+        return session
+
+    def begin_set(self, owner_id: str, workout_id: str) -> WorkoutSession:
+        session = self._registry.begin_set(owner_id, workout_id)
+        runtime = self.get_runtime(owner_id, workout_id)
+        self._abandon_cycle(runtime)
+        runtime.epoch += 1
+        runtime.last_sequence = -1
         return session
 
     def finish(self, owner_id: str, workout_id: str) -> WorkoutSession:
@@ -97,7 +124,12 @@ class WorkoutRuntime:
         if runtime.finalized:
             return runtime.session
         session = runtime.session
-        allowed = {WorkoutStatus.ACTIVE, WorkoutStatus.PAUSED, WorkoutStatus.CREATED}
+        allowed = {
+            WorkoutStatus.ACTIVE,
+            WorkoutStatus.PAUSED,
+            WorkoutStatus.RESTING,
+            WorkoutStatus.CREATED,
+        }
         if session.status not in allowed:
             raise ValueError("invalid transition")
         session.status = WorkoutStatus.FINISHED

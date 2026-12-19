@@ -99,6 +99,10 @@ class BilateralRepetitionTracker:
     def state(self) -> BilateralTrackerState:
         return BilateralTrackerState(left=self._left.state, right=self._right.state)
 
+    def abandon_in_progress_cycle(self) -> None:
+        self._left.abandon_in_progress_cycle()
+        self._right.abandon_in_progress_cycle()
+
     def ingest(self, sample: MovementSample) -> BilateralTrackerState:
         left_sample = MovementSample(
             t_us=sample.t_us,
