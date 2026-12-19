@@ -1,0 +1,45 @@
+schema_version: 2
+exercise_id: jumping_jack
+exercise_version: 1
+mode: repetition
+camera_view: front
+display_name: Jumping Jack
+features:
+  arm_spread:
+    kind: angle_2d
+    points:
+    - left_elbow
+    - left_shoulder
+    - left_hip
+    unit: degrees
+phases:
+  closed:
+    enter:
+      feature: arm_spread
+      op: gt
+      value: 150
+  opening:
+    enter:
+      all:
+      - feature: arm_spread
+        op: le
+        value: 150
+      - feature: arm_spread
+        op: gt
+        value: 30
+    min_stable_ms: 50
+  open:
+    enter:
+      feature: arm_spread
+      op: le
+      value: 30
+    min_stable_ms: 80
+repetition:
+  start_phase: closed
+  excursion_phase: open
+  return_phase: closed
+  count_on: return_complete
+  min_cycle_ms: 300
+metadata:
+  target_muscles: []
+  difficulty: beginner

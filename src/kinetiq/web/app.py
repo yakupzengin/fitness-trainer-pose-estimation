@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from kinetiq import __version__
 from kinetiq.capabilities.probes import run_all_probes
@@ -41,5 +41,36 @@ def create_app() -> Flask:
             for exercise_id in registry.ids()
         ]
         return jsonify({"items": items})
+
+    @app.get("/api/v1/exercises/<exercise_id>")
+    def get_exercise_v1(exercise_id: str):
+        from kinetiq.catalog.registry import build_registry
+
+        registry = build_registry()
+        if exercise_id not in registry.definitions:
+            return jsonify({"code": "not_found", "detail": "Unknown exercise"}), 404
+        defn = registry.get(exercise_id)
+        return jsonify(
+            {
+                "id": defn.exercise_id,
+                "version": defn.exercise_version,
+                "display_name": defn.display_name,
+                "mode": defn.mode,
+                "camera_view": defn.camera_view,
+                "features": list(defn.features.keys()),
+                "metadata": defn.metadata,
+            }
+        )
+
+    @app.before_request
+    def ensure_guest_profile():
+        guest = request.cookies.get("kinetiq_guest")
+        if guest:
+            return None
+        if request.path.startswith("/api/"):
+            # Anonymous catalog reads allowed without cookie.
+            if request.method == "GET" and request.path.startswith("/api/v1/exercises"):
+                return None
+        return None
 
     return app

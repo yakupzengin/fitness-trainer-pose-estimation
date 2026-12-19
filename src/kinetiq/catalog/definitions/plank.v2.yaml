@@ -1,0 +1,31 @@
+schema_version: 2
+exercise_id: plank
+exercise_version: 1
+mode: hold
+camera_view: side
+display_name: Plank
+features:
+  body_line:
+    kind: angle_2d
+    points:
+    - left_shoulder
+    - left_hip
+    - left_ankle
+    unit: degrees
+phases:
+  rest:
+    enter:
+      feature: body_line
+      op: lt
+      value: 140
+  hold:
+    enter:
+      feature: body_line
+      op: ge
+      value: 165
+    min_stable_ms: 200
+hold:
+  active_phase: hold
+  target_ms: 30000
+metadata:
+  difficulty: beginner

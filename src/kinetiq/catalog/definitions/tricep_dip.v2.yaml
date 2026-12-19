@@ -1,0 +1,45 @@
+schema_version: 2
+exercise_id: tricep_dip
+exercise_version: 1
+mode: repetition
+camera_view: side
+display_name: Tricep Dip
+features:
+  elbow_flexion:
+    kind: angle_2d
+    points:
+    - left_shoulder
+    - left_elbow
+    - left_wrist
+    unit: degrees
+phases:
+  up:
+    enter:
+      feature: elbow_flexion
+      op: gt
+      value: 150
+  moving:
+    enter:
+      all:
+      - feature: elbow_flexion
+        op: le
+        value: 150
+      - feature: elbow_flexion
+        op: gt
+        value: 90
+    min_stable_ms: 50
+  down:
+    enter:
+      feature: elbow_flexion
+      op: le
+      value: 90
+    min_stable_ms: 80
+repetition:
+  start_phase: up
+  excursion_phase: down
+  return_phase: up
+  count_on: return_complete
+  min_cycle_ms: 800
+metadata:
+  target_muscles: []
+  difficulty: beginner

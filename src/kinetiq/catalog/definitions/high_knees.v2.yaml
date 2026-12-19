@@ -1,0 +1,56 @@
+schema_version: 2
+exercise_id: high_knees
+exercise_version: 1
+mode: repetition
+camera_view: front
+display_name: High Knees
+features:
+  left_angle:
+    kind: angle_2d
+    points:
+    - left_hip
+    - left_knee
+    - left_ankle
+    unit: degrees
+  right_angle:
+    kind: angle_2d
+    points:
+    - right_hip
+    - right_knee
+    - right_ankle
+    unit: degrees
+side_policy:
+  mode: independent
+  left_feature: left_angle
+  right_feature: right_angle
+phases:
+  neutral:
+    enter:
+      any:
+      - feature: left_angle
+        op: gt
+        value: 150
+      - feature: right_angle
+        op: gt
+        value: 150
+  peak:
+    enter:
+      any:
+      - feature: left_angle
+        op: le
+        value: 90
+      - feature: right_angle
+        op: le
+        value: 90
+    min_stable_ms: 60
+repetition:
+  start_phase: neutral
+  excursion_phase: peak
+  return_phase: neutral
+  count_on: return_complete
+  min_cycle_ms: 500
+metadata:
+  difficulty: beginner
+  rep_thresholds:
+    start_gt: 150
+    bottom_le: 90

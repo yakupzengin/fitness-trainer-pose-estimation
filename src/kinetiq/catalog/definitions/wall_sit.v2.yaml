@@ -1,0 +1,31 @@
+schema_version: 2
+exercise_id: wall_sit
+exercise_version: 1
+mode: hold
+camera_view: side
+display_name: Wall Sit
+features:
+  knee_flexion:
+    kind: angle_2d
+    points:
+    - left_hip
+    - left_knee
+    - left_ankle
+    unit: degrees
+phases:
+  rest:
+    enter:
+      feature: knee_flexion
+      op: gt
+      value: 150
+  hold:
+    enter:
+      feature: knee_flexion
+      op: le
+      value: 100
+    min_stable_ms: 200
+hold:
+  active_phase: hold
+  target_ms: 30000
+metadata:
+  difficulty: beginner

@@ -1,0 +1,46 @@
+schema_version: 2
+exercise_id: calf_raise
+exercise_version: 1
+mode: repetition
+camera_view: side
+display_name: Calf Raise
+features:
+  ankle_flexion:
+    kind: angle_2d
+    points:
+    - left_hip
+    - left_knee
+    - left_ankle
+    unit: degrees
+phases:
+  down:
+    enter:
+      feature: ankle_flexion
+      op: gt
+      value: 165
+  moving:
+    enter:
+      all:
+      - feature: ankle_flexion
+        op: le
+        value: 165
+      - feature: ankle_flexion
+        op: gt
+        value: 155
+    min_stable_ms: 50
+  up:
+    enter:
+      feature: ankle_flexion
+      op: le
+      value: 155
+    min_stable_ms: 80
+repetition:
+  start_phase: down
+  excursion_phase: up
+  return_phase: down
+  count_on: return_complete
+  min_cycle_ms: 500
+metadata:
+  target_muscles:
+  - Calves
+  difficulty: beginner

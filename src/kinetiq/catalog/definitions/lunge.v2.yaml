@@ -1,0 +1,45 @@
+schema_version: 2
+exercise_id: lunge
+exercise_version: 1
+mode: repetition
+camera_view: side
+display_name: Lunge
+features:
+  front_knee:
+    kind: angle_2d
+    points:
+    - left_hip
+    - left_knee
+    - left_ankle
+    unit: degrees
+phases:
+  neutral:
+    enter:
+      feature: front_knee
+      op: gt
+      value: 160
+  moving:
+    enter:
+      all:
+      - feature: front_knee
+        op: le
+        value: 160
+      - feature: front_knee
+        op: gt
+        value: 100
+    min_stable_ms: 50
+  peak:
+    enter:
+      feature: front_knee
+      op: le
+      value: 100
+    min_stable_ms: 80
+repetition:
+  start_phase: neutral
+  excursion_phase: peak
+  return_phase: neutral
+  count_on: return_complete
+  min_cycle_ms: 1000
+metadata:
+  target_muscles: []
+  difficulty: beginner

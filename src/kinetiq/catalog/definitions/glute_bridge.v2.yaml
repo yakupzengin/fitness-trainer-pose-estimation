@@ -1,0 +1,47 @@
+schema_version: 2
+exercise_id: glute_bridge
+exercise_version: 1
+mode: repetition
+camera_view: side
+display_name: Glute Bridge
+features:
+  hip_extension:
+    kind: angle_2d
+    points:
+    - left_shoulder
+    - left_hip
+    - left_knee
+    unit: degrees
+phases:
+  down:
+    enter:
+      feature: hip_extension
+      op: gt
+      value: 150
+  lifting:
+    enter:
+      all:
+      - feature: hip_extension
+        op: le
+        value: 150
+      - feature: hip_extension
+        op: gt
+        value: 120
+    min_stable_ms: 50
+  top:
+    enter:
+      feature: hip_extension
+      op: le
+      value: 120
+    min_stable_ms: 80
+repetition:
+  start_phase: down
+  excursion_phase: top
+  return_phase: down
+  count_on: return_complete
+  min_cycle_ms: 800
+metadata:
+  target_muscles:
+  - Glutes
+  - Hamstrings
+  difficulty: beginner

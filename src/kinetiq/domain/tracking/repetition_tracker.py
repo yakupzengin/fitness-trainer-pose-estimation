@@ -26,13 +26,18 @@ class RepetitionTracker:
         self._state = RepetitionTrackerState(active_phase=None, valid_reps=0, last_t_us=None)
         self._in_cycle = False
         self._saw_excursion = False
+        self._cycle_start_us: int | None = None
 
     @property
     def state(self) -> RepetitionTrackerState:
         return self._state
 
     def reset(self) -> None:
-        self.__init__(self._definition)
+        self._phase_enter_since_us = {pid: None for pid in self._definition.phases}
+        self._state = RepetitionTrackerState(active_phase=None, valid_reps=0, last_t_us=None)
+        self._in_cycle = False
+        self._saw_excursion = False
+        self._cycle_start_us = None
 
     def _phase_matches(self, phase_id: str, phase: PhaseDef, features: dict[str, float]) -> bool:
         if not evaluate_predicate(phase.enter, features):
@@ -71,6 +76,7 @@ class RepetitionTracker:
             if not self._in_cycle:
                 self._in_cycle = True
                 self._saw_excursion = False
+                self._cycle_start_us = sample.t_us
         if phase == self._rep.excursion_phase and self._in_cycle:
             self._saw_excursion = True
         if (
@@ -79,8 +85,13 @@ class RepetitionTracker:
             and self._saw_excursion
             and self._rep.count_on == "return_complete"
         ):
-            self._state.valid_reps += 1
+            elapsed_ms = 0
+            if self._cycle_start_us is not None:
+                elapsed_ms = (sample.t_us - self._cycle_start_us) // 1000
+            if elapsed_ms >= self._rep.min_cycle_ms:
+                self._state.valid_reps += 1
             self._in_cycle = False
             self._saw_excursion = False
+            self._cycle_start_us = None
 
         return self._state

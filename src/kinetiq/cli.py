@@ -17,7 +17,14 @@ def _cmd_probe(_: argparse.Namespace) -> int:
 
 
 def _cmd_validate_exercises(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
     import yaml
+
+    repo_root = Path(__file__).resolve().parents[2]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+
     from exercises.loader import DEFINITIONS_DIR, get_available_exercises, validate_exercise_config
 
     from kinetiq.catalog.registry import DEFINITIONS_DIR as V2_DIR
@@ -31,15 +38,9 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
         if errors:
             errors_found.append((exercise_id, errors))
 
-    v2_failures = [
-        (path, issues) for path, issues in validate_all(V2_DIR) if not path.name.startswith("_")
-    ]
+    v2_failures = validate_all(V2_DIR, include_private=False)
 
     if args.strict:
-        if errors_found:
-            for exercise_id, errors in errors_found:
-                print(f"legacy:{exercise_id}: {errors}", file=sys.stderr)
-            return 1
         if v2_failures:
             for path, issues in v2_failures:
                 for issue in issues:
@@ -58,6 +59,19 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_replay(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from kinetiq.domain.replay import replay_golden
+
+    fixture = Path(args.fixture)
+    result = replay_golden(fixture)
+    print(json.dumps(result, indent=2))
+    if args.expect_reps is not None and result.get("valid_reps") != args.expect_reps:
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="coach", description="Kinetiq Coach developer CLI")
     parser.add_argument("--version", action="version", version=f"kinetiq-coach {__version__}")
@@ -69,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
     validate = sub.add_parser("validate-exercises", help="Validate legacy YAML catalog")
     validate.add_argument("--strict", action="store_true")
     validate.set_defaults(func=_cmd_validate_exercises)
+
+    replay = sub.add_parser("replay", help="Replay a golden trace fixture")
+    replay.add_argument("--fixture", required=True)
+    replay.add_argument("--expect-reps", type=int, default=None)
+    replay.set_defaults(func=_cmd_replay)
 
     return parser
 

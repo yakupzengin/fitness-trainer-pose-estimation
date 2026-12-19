@@ -1,0 +1,56 @@
+schema_version: 2
+exercise_id: hammer_curl
+exercise_version: 1
+mode: repetition
+camera_view: front
+display_name: Hammer Curl
+features:
+  left_angle:
+    kind: angle_2d
+    points:
+    - left_shoulder
+    - left_elbow
+    - left_wrist
+    unit: degrees
+  right_angle:
+    kind: angle_2d
+    points:
+    - right_shoulder
+    - right_elbow
+    - right_wrist
+    unit: degrees
+side_policy:
+  mode: independent
+  left_feature: left_angle
+  right_feature: right_angle
+phases:
+  neutral:
+    enter:
+      any:
+      - feature: left_angle
+        op: gt
+        value: 155
+      - feature: right_angle
+        op: gt
+        value: 155
+  peak:
+    enter:
+      any:
+      - feature: left_angle
+        op: le
+        value: 47
+      - feature: right_angle
+        op: le
+        value: 47
+    min_stable_ms: 60
+repetition:
+  start_phase: neutral
+  excursion_phase: peak
+  return_phase: neutral
+  count_on: return_complete
+  min_cycle_ms: 500
+metadata:
+  difficulty: beginner
+  rep_thresholds:
+    start_gt: 155
+    bottom_le: 47

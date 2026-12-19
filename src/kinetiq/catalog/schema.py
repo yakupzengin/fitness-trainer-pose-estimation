@@ -121,6 +121,14 @@ class HoldPolicy(BaseModel):
     target_ms: int = Field(gt=0)
 
 
+class SidePolicy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["independent", "alternating"] = "independent"
+    left_feature: str
+    right_feature: str
+
+
 class ExerciseDefinitionV2(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -134,6 +142,7 @@ class ExerciseDefinitionV2(BaseModel):
     phases: dict[str, PhaseDef]
     repetition: RepPolicy | None = None
     hold: HoldPolicy | None = None
+    side_policy: SidePolicy | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
