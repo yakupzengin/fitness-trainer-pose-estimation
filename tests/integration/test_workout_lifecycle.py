@@ -4,8 +4,6 @@ from kinetiq.web.app import create_app
 
 
 def _cookie_client(tmp_path):
-    from kinetiq.web.app import create_app
-
     return create_app(db_path=tmp_path / "kinetiq.db").test_client()
 
 
