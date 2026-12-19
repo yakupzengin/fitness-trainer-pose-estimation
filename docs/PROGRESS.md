@@ -28,7 +28,7 @@
 ## Verification (local)
 
 ```text
-uv run pytest tests/ -q   → 153 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 171 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
 uv run mypy src/kinetiq     → pass
 ```
