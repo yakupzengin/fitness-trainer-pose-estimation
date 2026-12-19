@@ -7,6 +7,7 @@ import secrets
 from flask import Flask, g, jsonify, request
 
 from kinetiq import __version__
+from kinetiq.application.workout_runtime import WorkoutRuntime
 from kinetiq.application.workouts import WorkoutRegistry
 from kinetiq.capabilities.probes import run_all_probes
 
@@ -14,7 +15,9 @@ from kinetiq.capabilities.probes import run_all_probes
 def create_app() -> Flask:
     app = Flask(__name__)
     app.config["KINETIQ_VERSION"] = __version__
-    app.config["workout_registry"] = WorkoutRegistry()
+    registry = WorkoutRegistry()
+    app.config["workout_registry"] = registry
+    app.config["workout_runtime"] = WorkoutRuntime(registry)
 
     @app.get("/healthz")
     def healthz():
@@ -109,5 +112,80 @@ def create_app() -> Flask:
         return jsonify(
             {"id": session.id, "status": session.status, "exercise_id": exercise_id}
         ), 201
+
+    @app.get("/api/v1/workouts/<workout_id>")
+    def get_workout(workout_id: str):
+        registry: WorkoutRegistry = app.config["workout_registry"]
+        try:
+            session = registry.get(g.owner_id, workout_id)
+        except KeyError:
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+        return jsonify(
+            {
+                "id": session.id,
+                "status": session.status,
+                "exercise_id": session.exercise_id,
+                "valid_reps": session.valid_reps,
+                "target_reps": session.target_reps,
+                "target_sets": session.target_sets,
+            }
+        )
+
+    @app.post("/api/v1/workouts/<workout_id>/actions")
+    def workout_action(workout_id: str):
+        body = request.get_json(silent=True) or {}
+        action = body.get("action")
+        runtime: WorkoutRuntime = app.config["workout_runtime"]
+        owner_id = g.owner_id
+        try:
+            if action == "start":
+                session = runtime.start(owner_id, workout_id)
+            elif action == "pause":
+                session = runtime.pause(owner_id, workout_id)
+            elif action == "resume":
+                session = runtime.resume(owner_id, workout_id)
+            elif action == "finish":
+                session = runtime.finish(owner_id, workout_id)
+            else:
+                return jsonify({"code": "invalid_request", "detail": "unknown action"}), 400
+        except KeyError:
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+        except ValueError as exc:
+            return jsonify({"code": "conflict", "detail": str(exc)}), 409
+        body = {"id": session.id, "status": session.status, "valid_reps": session.valid_reps}
+        return jsonify(body)
+
+    @app.post("/api/v1/workouts/<workout_id>/samples")
+    def workout_sample(workout_id: str):
+        body = request.get_json(silent=True) or {}
+        t_us = body.get("t_us")
+        sequence = body.get("sequence")
+        features = body.get("features")
+        if t_us is None or sequence is None or not isinstance(features, dict):
+            detail = "t_us, sequence, features required"
+            return jsonify({"code": "invalid_request", "detail": detail}), 400
+        runtime: WorkoutRuntime = app.config["workout_runtime"]
+        try:
+            result = runtime.ingest_sample(
+                g.owner_id,
+                workout_id,
+                t_us=int(t_us),
+                sequence=int(sequence),
+                features={k: float(v) for k, v in features.items()},
+            )
+        except KeyError:
+            return jsonify({"code": "not_found", "detail": "Unknown workout"}), 404
+        except ValueError as exc:
+            return jsonify({"code": "conflict", "detail": str(exc)}), 409
+        return jsonify(
+            {
+                "valid_reps": result.valid_reps,
+                "active_phase": result.active_phase,
+                "hold_ms": result.hold_ms,
+                "completed_holds": result.completed_holds,
+                "left_reps": result.left_reps,
+                "right_reps": result.right_reps,
+            }
+        )
 
     return app

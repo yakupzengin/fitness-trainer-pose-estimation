@@ -59,6 +59,14 @@ def _cmd_validate_exercises(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    from kinetiq.web.app import create_app
+
+    app = create_app()
+    app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
+    return 0
+
+
 def _cmd_replay(args: argparse.Namespace) -> int:
     from pathlib import Path
 
@@ -88,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--fixture", required=True)
     replay.add_argument("--expect-reps", type=int, default=None)
     replay.set_defaults(func=_cmd_replay)
+
+    serve = sub.add_parser("serve", help="Run Kinetiq API on loopback")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.set_defaults(func=_cmd_serve)
 
     return parser
 

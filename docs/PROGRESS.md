@@ -3,58 +3,36 @@
 ## Current checkpoint
 
 - **Phase 2 in progress** (approved 2026-12-19).
-- Branch: `develop`.
-- Baseline: `4c1fa7f717bc5e0acf242274ad888a41e4c882d5`.
-- Latest commit: _(see `git log -1`)_.
-- **M0** VERIFIED · **E-01/E-02/E-03** advanced · **A-01** partial.
+- Branch: `develop` @ baseline `4c1fa7f`.
+- Latest: see `git log -1`.
+- **M0** VERIFIED · **M1** partial · **M2** started.
 
 ## Task ledger
 
 | Task ID | Status | Notes |
 |---|---|---|
-| M0-01 | VERIFIED | Regression harness, 18 legacy witnesses |
-| M0-02 | VERIFIED | uv, probes, CI skeleton |
-| E-01 | IMPLEMENTED | v2 schema, validator, predicates, `coach validate-exercises --strict` (v2) |
-| E-02 | IN_PROGRESS | Repetition/Hold/Bilateral trackers, min_cycle_ms, replay |
-| E-03 | IN_PROGRESS | 18/18 v2 YAML in registry; per-exercise golden replay thin |
+| M0-01, M0-02 | VERIFIED | |
+| E-01 | VERIFIED | 18 v2 defs, strict validate |
+| E-02 | IN_PROGRESS | Trackers + replay; Hypothesis timeline tests |
+| E-03 | IN_PROGRESS | 18 defs; squat replay golden |
 | E-04 | NOT_STARTED | |
-| V-01 | NOT_STARTED | |
-| A-01 | IN_PROGRESS | Factory, health, catalog list/detail |
-| A-02 | NOT_STARTED | |
-| A-03 | NOT_STARTED | |
-| V-02 | NOT_STARTED | |
-| M-01 | NOT_STARTED | |
-| M-02 | NOT_STARTED | |
-| U-01–U-04 | NOT_STARTED | |
-| O-01–O-03 | NOT_STARTED | |
+| V-01 | IN_PROGRESS | `geometry`, `vision.landmarks` |
+| A-01 | IMPLEMENTED | health, catalog, guest cookie |
+| A-02 | IN_PROGRESS | create/start/pause/resume/finish/samples API + runtime |
+| A-03 | IN_PROGRESS | SQLAlchemy `WorkoutRecord` smoke |
+| V-02, M-01, M-02, U-*, O-* | NOT_STARTED | |
 
-## Acceptance gates
-
-| Gate | Status |
-|---|---|
-| AC-01 | PARTIAL — local uv/pytest/ruff/mypy; 99 tests pass (+4 xfail legacy) |
-| AC-02 | PARTIAL — 18 v2 defs load; strict validator green on public set |
-| AC-03+ | NOT_STARTED |
-
-## Latest verification (local)
+## Verification (local)
 
 ```text
-uv run pytest tests/ -q     → 99 passed, 4 xfailed, 1 deselected
+uv run pytest tests/ -q   → 110 passed, 4 xfailed, 1 deselected
 uv run ruff check src tests → pass
-uv run mypy src/kinetiq      → pass
-uv run coach validate-exercises --strict → v2_invalid: 0
-uv run coach probe             → tasks API ok
+uv run mypy src/kinetiq     → pass
 ```
 
-## Next concrete actions
+## Next
 
-1. E-02: property tests (timestamp speed invariance), hold completion edge cases.
-2. E-03: per-exercise golden traces + replay for all 18.
-3. V-01: domain geometry from landmarks (no eval).
-4. A-02: workout session API + isolated registry.
-5. Frontend vertical slice (U/V milestones).
-
-## Blockers
-
-- Remote GHA not run (no push authorized).
-- Legacy `squat_target` xfail remains until legacy engine retired (v2 replay passes).
+1. Wire A-03 finish → SQLite persist; Alembic initial migration.
+2. E-03 per-exercise smoke replay parametrize 18.
+3. `coach serve` entrypoint for v2 app.
+4. Frontend shell (U-01).
